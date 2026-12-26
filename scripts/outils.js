@@ -1,4 +1,5 @@
 // Outils partagés : fenêtres, ajout de biens, métré et quantités de béton.
+let measurementPoints = [];
 let planScale = 50;
 let planSnap = false;
 let planOpenings = [];
@@ -18,53 +19,60 @@ function esc(value) {
 
 function showToast(message) {
   const toast = document.getElementById('toast');
+  if (!toast) return;
   toast.textContent = message;
   toast.style.display = 'block';
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => {
     toast.style.display = 'none';
-  }, 5000);
+  }, 4000);
 }
 
 function uiConfirm(message) {
   if (confirmResolver) closeConfirm(false);
-  document.getElementById('confirmMessage').textContent = message;
-  document.getElementById('confirmModal').classList.add('active');
-  document.getElementById('confirmCancel').focus();
+  const msgEl = document.getElementById('confirmMessage');
+  const modal = document.getElementById('confirmModal');
+  if (!modal) return Promise.resolve(false);
+  if (msgEl) msgEl.textContent = message;
+  modal.classList.add('active');
+  document.getElementById('confirmCancel')?.focus();
   return new Promise((resolve) => {
     confirmResolver = resolve;
   });
 }
 
 function closeConfirm(answer) {
-  document.getElementById('confirmModal').classList.remove('active');
+  const modal = document.getElementById('confirmModal');
+  if (modal) modal.classList.remove('active');
   if (confirmResolver) confirmResolver(answer);
   confirmResolver = null;
 }
 
 function openPropertyModal() {
-  document.getElementById('propertyModal').classList.add('active');
-  document.getElementById('newTitle').focus();
+  const modal = document.getElementById('propertyModal');
+  if (modal) modal.classList.add('active');
+  document.getElementById('newTitle')?.focus();
 }
 
 function closePropertyModal() {
-  document.getElementById('propertyModal').classList.remove('active');
+  const modal = document.getElementById('propertyModal');
+  if (modal) modal.classList.remove('active');
 }
 
 async function submitNewProperty(event) {
   event.preventDefault();
   const button = document.getElementById('newSubmit');
-  if (button.disabled) return;
-  const value = (id) => document.getElementById(id).value.trim();
-  const type = value('newType');
+  if (button && button.disabled) return;
+  const value = (id) => (document.getElementById(id)?.value || '').trim();
+  const type = value('newType') || 'vente';
   const property = {
     id: 'p_' + Date.now(),
     title: value('newTitle'),
-    category: type.startsWith('Terrain') ? 'Terrain' : value('newCategory'),
+    category: type.startsWith('Terrain') ? 'Terrain' : (value('newCategory') || 'Villa'),
     type,
-    city: value('newCity'),
-    price: Number(value('newPrice')),
-    currency: value('newCurrency'),
+    city: value('newCity') || 'Genève',
+    price: Number(value('newPrice')) || 0,
+    currency: value('newCurrency') || 'CHF',
     area: Number(value('newArea')) || 0,
     landArea: Number(value('newLand')) || 0,
     rooms: Number(value('newRooms')) || 0,
@@ -72,27 +80,101 @@ async function submitNewProperty(event) {
     description: value('newDescription'),
     image: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=800&q=80'
   };
-  button.disabled = true;
+  if (button) button.disabled = true;
   try {
     if (!window.MyTokData) throw new Error('Service indisponible');
     await MyTokData.create('produits', property);
-    document.getElementById('propertyForm').reset();
+    document.getElementById('propertyForm')?.reset();
     closePropertyModal();
-    await renderAll();
+    if (typeof renderAll === 'function') await renderAll();
     showToast('Bien ajouté au catalogue.');
   } catch (error) {
-    showToast('Le bien n\'a pas été enregistré. Vérifiez la connexion et réessayez.');
+    showToast('Le bien n\'a pas été enregistré. Vérifiez vos données.');
   } finally {
-    button.disabled = false;
+    if (button) button.disabled = false;
   }
 }
 
 function filterCatalog() {
-  renderCatalogProperties();
+  if (typeof renderCatalogProperties === 'function') renderCatalogProperties();
+}
+
+function updateMeasurements() {
+  // Calcul et mise à jour de la surface affichée
+  const area = planArea();
+  const board = document.getElementById('renderCanvas');
+  if (!board) return;
+  const ctx = board.getContext('2d');
+  if (ctx && area > 0) {
+    ctx.save();
+    ctx.fillStyle = '#00fff5';
+    ctx.font = '14px Orbitron';
+    ctx.fillText(`Surface : ${area.toFixed(2)} m²`, 20, 30);
+    ctx.restore();
+  }
+}
+
+function drawScene() {
+  const canvas = document.getElementById('renderCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Grille architecte
+  ctx.save();
+  ctx.strokeStyle = 'rgba(0, 255, 245, 0.08)';
+  ctx.lineWidth = 1;
+  for (let x = 0; x < canvas.width; x += 40) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, canvas.height);
+    ctx.stroke();
+  }
+  for (let y = 0; y < canvas.height; y += 40) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(canvas.width, y);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // Dessin des segments
+  if (measurementPoints.length > 0) {
+    ctx.save();
+    ctx.strokeStyle = '#00fff5';
+    ctx.lineWidth = 3;
+    ctx.fillStyle = '#ff00ff';
+
+    ctx.beginPath();
+    ctx.moveTo(measurementPoints[0].x, measurementPoints[0].y);
+    for (let i = 1; i < measurementPoints.length; i++) {
+      ctx.lineTo(measurementPoints[i].x, measurementPoints[i].y);
+    }
+    ctx.stroke();
+
+    // Points d'ancrage
+    measurementPoints.forEach((pt, index) => {
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (index > 0) {
+        const prev = measurementPoints[index - 1];
+        const dist = Math.hypot(pt.x - prev.x, pt.y - prev.y) / planScale;
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '12px Inter';
+        ctx.fillText(`${dist.toFixed(2)} m`, (pt.x + prev.x) / 2 + 6, (pt.y + prev.y) / 2 - 6);
+        ctx.fillStyle = '#ff00ff';
+      }
+    });
+    ctx.restore();
+  }
+
+  drawOpenings(ctx);
+  updateMeasurements();
 }
 
 function refreshPlan() {
-  updateMeasurements();
   drawScene();
 }
 
@@ -121,7 +203,7 @@ function planArea() {
 function drawOpenings(context) {
   context.save();
   context.strokeStyle = '#ffffff';
-  context.lineWidth = 6;
+  context.lineWidth = 5;
   context.setLineDash([8, 6]);
   planOpenings.forEach((index) => {
     const start = measurementPoints[index - 1];
@@ -160,15 +242,18 @@ function toggleOpening() {
 function toggleSnap() {
   planSnap = !planSnap;
   const button = document.getElementById('snapButton');
-  button.textContent = planSnap ? 'Accrochage 45° : oui' : 'Accrochage 45° : non';
-  button.setAttribute('aria-pressed', String(planSnap));
+  if (button) {
+    button.textContent = planSnap ? 'Accrochage 45° : oui' : 'Accrochage 45° : non';
+    button.setAttribute('aria-pressed', String(planSnap));
+  }
 }
 
 function calibrateScale() {
-  const meters = Number(document.getElementById('realLength').value);
+  const input = document.getElementById('realLength');
+  const meters = Number(input?.value);
   const count = measurementPoints.length;
   if (count < 2 || !(meters > 0)) {
-    showToast('Placez deux points, puis indiquez leur distance réelle en mètres.');
+    showToast('Tracez au moins deux points puis entrez leur distance réelle.');
     return;
   }
   const start = measurementPoints[count - 2];
@@ -184,22 +269,25 @@ function calibrateScale() {
 }
 
 function calculateConcrete() {
-  const read = (id) => Number(document.getElementById(id).value);
+  const read = (id) => Number(document.getElementById(id)?.value);
   const length = read('concreteLength');
   const width = read('concreteWidth');
   const thickness = read('concreteThickness');
   const dosage = read('concreteDosage');
+  const out = document.getElementById('concreteOutput');
+
   if (![length, width, thickness, dosage].every((number) => number > 0)) {
     concreteResult = null;
-    document.getElementById('concreteOutput').textContent = 'Remplissez les quatre champs avec des valeurs positives.';
+    if (out) out.textContent = 'Remplissez les quatre champs avec des valeurs positives.';
     return false;
   }
-  const volume = length * width * thickness / 100;
+  const volume = (length * width * thickness) / 100;
   const total = volume * 1.05;
   const cement = total * dosage;
   concreteResult = { length, width, thickness, dosage, volume, total, cement, bags: Math.ceil(cement / 50) };
-  document.getElementById('concreteOutput').textContent =
-    `Volume : ${volume.toFixed(2)} m³. Avec 5 % de marge : ${total.toFixed(2)} m³. Ciment : ${Math.round(cement)} kg, soit ${concreteResult.bags} sacs de 50 kg.`;
+  if (out) {
+    out.textContent = `Volume net : ${volume.toFixed(2)} m³ | Avec marge 5% : ${total.toFixed(2)} m³ | Ciment : ${Math.round(cement)} kg (~${concreteResult.bags} sacs de 50 kg).`;
+  }
   return true;
 }
 
@@ -246,7 +334,9 @@ function exportPlanSvg() {
       `<text x="${(start.x + end.x) / 2}" y="${(start.y + end.y) / 2 - 8}" font-family="Arial" font-size="14">${meters.toFixed(2)} m</text>`;
   });
   const board = document.getElementById('renderCanvas');
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${board.width} ${board.height}"><rect width="100%" height="100%" fill="#fff"/>${lines.join('')}</svg>`;
+  const w = board ? board.width : 900;
+  const h = board ? board.height : 420;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"><rect width="100%" height="100%" fill="#fff"/>${lines.join('')}</svg>`;
   downloadText('plan-metre.svg', svg, 'image/svg+xml;charset=utf-8');
 }
 
