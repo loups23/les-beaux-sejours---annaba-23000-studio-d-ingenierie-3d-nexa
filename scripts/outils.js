@@ -1,12 +1,21 @@
-// Outils partagés : fenêtres, ajout de biens, métré et quantités de béton.
+// Moteur 3D temps réel Canvas et calculs d'ingénierie
 let measurementPoints = [];
 let planScale = 50;
 let planSnap = false;
 let planOpenings = [];
-let dragMoved = 0;
 let confirmResolver = null;
 let toastTimer = null;
 let concreteResult = null;
+
+// État 3D Interactif
+let currentShape = 'house';
+let rotX = -0.35;
+let rotY = 0.55;
+let isDragging3D = false;
+let startMouseX = 0;
+let startMouseY = 0;
+let autoRotate = true;
+let animFrameId = null;
 
 function esc(value) {
   return String(value ?? '')
@@ -68,83 +77,180 @@ async function submitNewProperty(event) {
   const property = {
     id: 'p_' + Date.now(),
     title: value('newTitle'),
-    category: type.startsWith('Terrain') ? 'Terrain' : (value('newCategory') || 'Villa'),
+    category: type === 'terrain' ? 'Terrain' : 'Villa',
     type,
-    city: value('newCity') || 'Genève',
+    city: value('newCity') || 'Annaba',
     price: Number(value('newPrice')) || 0,
-    currency: value('newCurrency') || 'CHF',
+    currency: 'CHF',
     area: Number(value('newArea')) || 0,
-    landArea: Number(value('newLand')) || 0,
-    rooms: Number(value('newRooms')) || 0,
-    has3D: false,
-    description: value('newDescription'),
+    rooms: 6,
+    description: value('newDescription') || 'Propriété référencée aux Beaux Séjours.',
     image: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=800&q=80'
   };
+
   if (button) button.disabled = true;
   try {
-    if (!window.MyTokData) throw new Error('Service indisponible');
     await MyTokData.create('produits', property);
     document.getElementById('propertyForm')?.reset();
     closePropertyModal();
-    if (typeof renderAll === 'function') await renderAll();
-    showToast('Bien ajouté au catalogue.');
+    if (typeof initAppData === 'function') await initAppData();
+    if (typeof renderCatalogProperties === 'function') renderCatalogProperties();
+    if (typeof renderHomeProperties === 'function') renderHomeProperties();
+    showToast('Bien ajouté au catalogue avec succès.');
   } catch (error) {
-    showToast('Le bien n\'a pas été enregistré. Vérifiez vos données.');
+    showToast('Erreur lors de l\'enregistrement.');
   } finally {
     if (button) button.disabled = false;
   }
 }
 
-function filterCatalog() {
-  if (typeof renderCatalogProperties === 'function') renderCatalogProperties();
+// -------------------------------------------------------------
+// Moteur 3D Canvas Isométrique & Rendu Temps Réel
+// -------------------------------------------------------------
+function get3DVertices(shape) {
+  if (shape === 'cube') {
+    return [
+      [-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1],
+      [-1, -1, 1],  [1, -1, 1],  [1, 1, 1],  [-1, 1, 1]
+    ];
+  } else if (shape === 'cylinder') {
+    const pts = [];
+    const segments = 12;
+    for (let i = 0; i < segments; i++) {
+      const angle = (i / segments) * Math.PI * 2;
+      pts.push([Math.cos(angle), -1.2, Math.sin(angle)]);
+      pts.push([Math.cos(angle), 1.2, Math.sin(angle)]);
+    }
+    return pts;
+  } else {
+    // Maison / Villa 3D avec toiture
+    return [
+      [-1.2, -0.6, -1], [1.2, -0.6, -1], [1.2, 0.8, -1], [-1.2, 0.8, -1],
+      [-1.2, -0.6, 1],  [1.2, -0.6, 1],  [1.2, 0.8, 1],  [-1.2, 0.8, 1],
+      [0, 1.6, -1],     [0, 1.6, 1]
+    ];
+  }
 }
 
-function updateMeasurements() {
-  // Calcul et mise à jour de la surface affichée
-  const area = planArea();
-  const board = document.getElementById('renderCanvas');
-  if (!board) return;
-  const ctx = board.getContext('2d');
-  if (ctx && area > 0) {
-    ctx.save();
-    ctx.fillStyle = '#00fff5';
-    ctx.font = '14px Orbitron';
-    ctx.fillText(`Surface : ${area.toFixed(2)} m²`, 20, 30);
-    ctx.restore();
-  }
+function projectPoint(x, y, z, cx, cy, scale) {
+  // Rotation Y
+  const cosY = Math.cos(rotY);
+  const sinY = Math.sin(rotY);
+  const x1 = x * cosY + z * sinY;
+  const z1 = -x * sinY + z * cosY;
+
+  // Rotation X
+  const cosX = Math.cos(rotX);
+  const sinX = Math.sin(rotX);
+  const y2 = y * cosX - z1 * sinX;
+  const z2 = y * sinX + z1 * cosX;
+
+  const fov = 4;
+  const distance = fov / (fov + z2 * 0.4);
+  return {
+    px: cx + x1 * scale * distance,
+    py: cy - y2 * scale * distance
+  };
 }
 
 function drawScene() {
   const canvas = document.getElementById('renderCanvas');
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const w = canvas.width;
+  const h = canvas.height;
+  const cx = w / 2;
+  const cy = h / 2;
 
-  // Grille architecte
+  ctx.clearRect(0, 0, w, h);
+
+  // Grille Cyberpunk
   ctx.save();
   ctx.strokeStyle = 'rgba(0, 255, 245, 0.08)';
   ctx.lineWidth = 1;
-  for (let x = 0; x < canvas.width; x += 40) {
+  for (let x = 0; x < w; x += 40) {
     ctx.beginPath();
     ctx.moveTo(x, 0);
-    ctx.lineTo(x, canvas.height);
+    ctx.lineTo(x, h);
     ctx.stroke();
   }
-  for (let y = 0; y < canvas.height; y += 40) {
+  for (let y = 0; y < h; y += 40) {
     ctx.beginPath();
     ctx.moveTo(0, y);
-    ctx.lineTo(canvas.width, y);
+    ctx.lineTo(w, y);
     ctx.stroke();
   }
   ctx.restore();
 
-  // Dessin des segments
+  // Rendu de l'objet 3D
+  const scale = 110;
+  const vertices = get3DVertices(currentShape);
+  const projected = vertices.map(v => projectPoint(v[0], v[1], v[2], cx, cy, scale));
+
+  ctx.save();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = '#00fff5';
+  ctx.shadowColor = 'rgba(0, 255, 245, 0.5)';
+  ctx.shadowBlur = 10;
+
+  if (currentShape === 'house') {
+    const edges = [
+      [0,1],[1,2],[2,3],[3,0],
+      [4,5],[5,6],[6,7],[7,4],
+      [0,4],[1,5],[2,6],[3,7],
+      [2,8],[3,8],[6,9],[7,9],[8,9]
+    ];
+    edges.forEach(([i, j]) => {
+      ctx.beginPath();
+      ctx.moveTo(projected[i].px, projected[i].py);
+      ctx.lineTo(projected[j].px, projected[j].py);
+      ctx.stroke();
+    });
+  } else if (currentShape === 'cube') {
+    const edges = [
+      [0,1],[1,2],[2,3],[3,0],
+      [4,5],[5,6],[6,7],[7,4],
+      [0,4],[1,5],[2,6],[3,7]
+    ];
+    edges.forEach(([i, j]) => {
+      ctx.beginPath();
+      ctx.moveTo(projected[i].px, projected[i].py);
+      ctx.lineTo(projected[j].px, projected[j].py);
+      ctx.stroke();
+    });
+  } else if (currentShape === 'cylinder') {
+    for (let i = 0; i < projected.length; i += 2) {
+      ctx.beginPath();
+      ctx.moveTo(projected[i].px, projected[i].py);
+      ctx.lineTo(projected[i+1].px, projected[i+1].py);
+      ctx.stroke();
+      const next = (i + 2) % projected.length;
+      ctx.beginPath();
+      ctx.moveTo(projected[i].px, projected[i].py);
+      ctx.lineTo(projected[next].px, projected[next].py);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(projected[i+1].px, projected[i+1].py);
+      ctx.lineTo(projected[next+1].px, projected[next+1].py);
+      ctx.stroke();
+    }
+  }
+
+  // Points d'ancrage du modèle 3D
+  projected.forEach(p => {
+    ctx.beginPath();
+    ctx.arc(p.px, p.py, 4, 0, Math.PI * 2);
+    ctx.fillStyle = '#ff00ff';
+    ctx.fill();
+  });
+  ctx.restore();
+
+  // Rendu du métré utilisateur par dessus
   if (measurementPoints.length > 0) {
     ctx.save();
-    ctx.strokeStyle = '#00fff5';
+    ctx.strokeStyle = '#ff00ff';
     ctx.lineWidth = 3;
-    ctx.fillStyle = '#ff00ff';
-
+    ctx.fillStyle = '#00fff5';
     ctx.beginPath();
     ctx.moveTo(measurementPoints[0].x, measurementPoints[0].y);
     for (let i = 1; i < measurementPoints.length; i++) {
@@ -152,30 +258,115 @@ function drawScene() {
     }
     ctx.stroke();
 
-    // Points d'ancrage
     measurementPoints.forEach((pt, index) => {
       ctx.beginPath();
-      ctx.arc(pt.x, pt.y, 5, 0, Math.PI * 2);
+      ctx.arc(pt.x, pt.y, 6, 0, Math.PI * 2);
       ctx.fill();
 
       if (index > 0) {
         const prev = measurementPoints[index - 1];
         const dist = Math.hypot(pt.x - prev.x, pt.y - prev.y) / planScale;
         ctx.fillStyle = '#ffffff';
-        ctx.font = '12px Inter';
-        ctx.fillText(`${dist.toFixed(2)} m`, (pt.x + prev.x) / 2 + 6, (pt.y + prev.y) / 2 - 6);
-        ctx.fillStyle = '#ff00ff';
+        ctx.font = '12px Rajdhani';
+        ctx.fillText(`${dist.toFixed(2)} m`, (pt.x + prev.x) / 2 + 8, (pt.y + prev.y) / 2 - 8);
+        ctx.fillStyle = '#00fff5';
       }
     });
+
+    const area = planArea();
+    if (area > 0) {
+      ctx.fillStyle = '#00fff5';
+      ctx.font = '16px Orbitron';
+      ctx.fillText(`Surface métrée : ${area.toFixed(2)} m²`, 24, 36);
+    }
     ctx.restore();
   }
-
-  drawOpenings(ctx);
-  updateMeasurements();
 }
 
-function refreshPlan() {
+function initCanvas3D() {
+  const canvas = document.getElementById('renderCanvas');
+  if (!canvas) return;
+
+  function loop() {
+    if (autoRotate && !isDragging3D) {
+      rotY += 0.008;
+      drawScene();
+    }
+    animFrameId = requestAnimationFrame(loop);
+  }
+
+  if (!canvas.dataset.initialized) {
+    canvas.dataset.initialized = 'true';
+
+    canvas.addEventListener('mousedown', (e) => {
+      isDragging3D = true;
+      startMouseX = e.clientX;
+      startMouseY = e.clientY;
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging3D) return;
+      const dx = e.clientX - startMouseX;
+      const dy = e.clientY - startMouseY;
+      startMouseX = e.clientX;
+      startMouseY = e.clientY;
+      rotY += dx * 0.01;
+      rotX += dy * 0.01;
+      drawScene();
+    });
+
+    window.addEventListener('mouseup', () => {
+      isDragging3D = false;
+    });
+
+    // Support tactile
+    canvas.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) {
+        isDragging3D = true;
+        startMouseX = e.touches[0].clientX;
+        startMouseY = e.touches[0].clientY;
+      }
+    }, { passive: true });
+
+    window.addEventListener('touchmove', (e) => {
+      if (!isDragging3D || e.touches.length !== 1) return;
+      const dx = e.touches[0].clientX - startMouseX;
+      const dy = e.touches[0].clientY - startMouseY;
+      startMouseX = e.touches[0].clientX;
+      startMouseY = e.touches[0].clientY;
+      rotY += dx * 0.01;
+      rotX += dy * 0.01;
+      drawScene();
+    }, { passive: true });
+
+    window.addEventListener('touchend', () => {
+      isDragging3D = false;
+    });
+
+    canvas.addEventListener('click', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      const x = (e.clientX - rect.left) * scaleX;
+      const y = (e.clientY - rect.top) * scaleY;
+      addPlanPoint(x, y);
+      drawScene();
+    });
+
+    cancelAnimationFrame(animFrameId);
+    loop();
+  }
+}
+
+function change3DShape(shape) {
+  currentShape = shape;
   drawScene();
+  showToast('Modèle affiché : ' + shape.toUpperCase());
+}
+
+function toggleAutoRotate() {
+  autoRotate = !autoRotate;
+  showToast('Rotation automatique : ' + (autoRotate ? 'Activée' : 'Désactivée'));
 }
 
 function addPlanPoint(x, y) {
@@ -200,43 +391,19 @@ function planArea() {
   return Math.abs(sum) / 2 / (planScale * planScale);
 }
 
-function drawOpenings(context) {
-  context.save();
-  context.strokeStyle = '#ffffff';
-  context.lineWidth = 5;
-  context.setLineDash([8, 6]);
-  planOpenings.forEach((index) => {
-    const start = measurementPoints[index - 1];
-    const end = measurementPoints[index];
-    if (!start || !end) return;
-    context.beginPath();
-    context.moveTo(start.x, start.y);
-    context.lineTo(end.x, end.y);
-    context.stroke();
-  });
-  context.restore();
-}
-
 function undoPoint() {
   if (!measurementPoints.length) {
     showToast('Aucun point à annuler.');
     return;
   }
   measurementPoints.pop();
-  planOpenings = planOpenings.filter((index) => index < measurementPoints.length);
-  refreshPlan();
+  drawScene();
 }
 
-function toggleOpening() {
-  const index = measurementPoints.length - 1;
-  if (index < 1) {
-    showToast('Placez au moins deux points sur la vue.');
-    return;
-  }
-  planOpenings = planOpenings.includes(index)
-    ? planOpenings.filter((item) => item !== index)
-    : [...planOpenings, index];
+function clearAllPoints() {
+  measurementPoints = [];
   drawScene();
+  showToast('Tracé effacé.');
 }
 
 function toggleSnap() {
@@ -246,26 +413,6 @@ function toggleSnap() {
     button.textContent = planSnap ? 'Accrochage 45° : oui' : 'Accrochage 45° : non';
     button.setAttribute('aria-pressed', String(planSnap));
   }
-}
-
-function calibrateScale() {
-  const input = document.getElementById('realLength');
-  const meters = Number(input?.value);
-  const count = measurementPoints.length;
-  if (count < 2 || !(meters > 0)) {
-    showToast('Tracez au moins deux points puis entrez leur distance réelle.');
-    return;
-  }
-  const start = measurementPoints[count - 2];
-  const end = measurementPoints[count - 1];
-  const pixels = Math.hypot(end.x - start.x, end.y - start.y);
-  if (pixels < 1) {
-    showToast('Les deux derniers points sont trop proches.');
-    return;
-  }
-  planScale = pixels / meters;
-  refreshPlan();
-  showToast('Échelle calibrée sur le dernier segment.');
 }
 
 function calculateConcrete() {
@@ -278,7 +425,7 @@ function calculateConcrete() {
 
   if (![length, width, thickness, dosage].every((number) => number > 0)) {
     concreteResult = null;
-    if (out) out.textContent = 'Remplissez les quatre champs avec des valeurs positives.';
+    if (out) out.textContent = 'Remplissez tous les champs avec des valeurs positives.';
     return false;
   }
   const volume = (length * width * thickness) / 100;
@@ -286,7 +433,7 @@ function calculateConcrete() {
   const cement = total * dosage;
   concreteResult = { length, width, thickness, dosage, volume, total, cement, bags: Math.ceil(cement / 50) };
   if (out) {
-    out.textContent = `Volume net : ${volume.toFixed(2)} m³ | Avec marge 5% : ${total.toFixed(2)} m³ | Ciment : ${Math.round(cement)} kg (~${concreteResult.bags} sacs de 50 kg).`;
+    out.textContent = `Volume : ${volume.toFixed(2)} m³ | Avec marge 5% : ${total.toFixed(2)} m³ | Ciment : ${Math.round(cement)} kg (~${concreteResult.bags} sacs de 50 kg).`;
   }
   return true;
 }
@@ -317,27 +464,25 @@ function exportConcreteCsv() {
     ['Ciment', decimal(result.cement), 'kg'],
     ['Sacs de 50 kg', result.bags, 'sacs']
   ];
-  downloadText('quantites-beton.csv', '\ufeff' + rows.map((row) => row.join(';')).join('\r\n'), 'text/csv;charset=utf-8');
+  downloadText('quantites-beton-annaba.csv', '\ufeff' + rows.map((row) => row.join(';')).join('\r\n'), 'text/csv;charset=utf-8');
 }
 
 function exportPlanSvg() {
   if (measurementPoints.length < 2) {
-    showToast('Placez au moins deux points avant l\'export.');
+    showToast('Tracez au moins deux points avant l\'export.');
     return;
   }
   const lines = measurementPoints.slice(1).map((end, position) => {
     const start = measurementPoints[position];
-    const opening = planOpenings.includes(position + 1);
     const meters = Math.hypot(end.x - start.x, end.y - start.y) / planScale;
-    const dash = opening ? ' stroke-dasharray="8 6"' : '';
-    return `<line x1="${start.x}" y1="${start.y}" x2="${end.x}" y2="${end.y}" stroke="#111" stroke-width="3"${dash}/>` +
-      `<text x="${(start.x + end.x) / 2}" y="${(start.y + end.y) / 2 - 8}" font-family="Arial" font-size="14">${meters.toFixed(2)} m</text>`;
+    return `<line x1="${start.x}" y1="${start.y}" x2="${end.x}" y2="${end.y}" stroke="#00fff5" stroke-width="3"/>` +
+      `<text x="${(start.x + end.x) / 2}" y="${(start.y + end.y) / 2 - 8}" fill="#fff" font-family="Arial" font-size="14">${meters.toFixed(2)} m</text>`;
   });
   const board = document.getElementById('renderCanvas');
-  const w = board ? board.width : 900;
-  const h = board ? board.height : 420;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"><rect width="100%" height="100%" fill="#fff"/>${lines.join('')}</svg>`;
-  downloadText('plan-metre.svg', svg, 'image/svg+xml;charset=utf-8');
+  const w = board ? board.width : 1200;
+  const h = board ? board.height : 500;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"><rect width="100%" height="100%" fill="#05050a"/>${lines.join('')}</svg>`;
+  downloadText('plan-metre-annaba.svg', svg, 'image/svg+xml;charset=utf-8');
 }
 
 document.addEventListener('keydown', (event) => {
