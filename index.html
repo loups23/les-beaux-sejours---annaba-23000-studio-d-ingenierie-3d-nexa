@@ -985,6 +985,7 @@
                         <input type="text" id="enginePrompt" placeholder="Prompt ingénierie..." style="width:100%;padding:6px;border-radius:6px;background:#05050a;color:#fff;border:1px solid #00fff5;margin-bottom:6px;">
                         <button class="btn-primary" style="width:100%;" onclick="sendToEngine()">Envoyer</button>
                         <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
+                            <button class="btn-primary" style="font-size:0.7rem;padding:3px 6px;background:linear-gradient(135deg, #4285F4, #34A853);color:#fff;" onclick="openGoogleDriveModal()">📁 Importer Google Drive</button>
                             <button class="btn-secondary" style="font-size:0.7rem;padding:3px 6px;" onclick="uploadFile()">📎 Fichier DWG</button>
                             <button class="btn-secondary" style="font-size:0.7rem;padding:3px 6px;" onclick="exportPlan('pdf')">PDF</button>
                             <button class="btn-secondary" style="font-size:0.7rem;padding:3px 6px;" onclick="exportPlan('excel')">Excel</button>
@@ -1084,7 +1085,10 @@
             <div id="adminPanel" style="display:none;">
                 <h3 style="font-family: var(--font-title); color: var(--neon-magenta); margin-bottom: 16px;">Panneau Administrateur (Gestion des biens)</h3>
                 <div class="glass-panel" style="padding: 30px;">
-                    <button class="btn-primary" onclick="addNewPropertyPrompt()" style="margin-bottom: 20px;">+ Ajouter un nouveau bien</button>
+                    <div style="display:flex; gap:12px; margin-bottom:20px; flex-wrap:wrap;">
+                        <button class="btn-primary" onclick="addNewPropertyPrompt()">+ Ajouter un nouveau bien</button>
+                        <button class="btn-secondary" style="border-color: #4285F4; color: #4285F4;" onclick="openGoogleDriveModal()">📁 Importer depuis Google Drive</button>
+                    </div>
                     <div id="adminPropertiesList"></div>
                 </div>
             </div>
@@ -1114,6 +1118,39 @@
             <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
             <span>Compte</span>
         </button>
+    </div>
+
+    <!-- Google Drive Import Modal -->
+    <div class="modal-overlay" id="driveModal">
+        <div class="modal-content" style="max-width: 520px;">
+            <button class="close-modal" onclick="closeGoogleDriveModal()">&times;</button>
+            <div style="display:flex; align-items:center; gap:10px; margin-bottom: 16px;">
+                <svg width="28" height="28" viewBox="0 0 87.3 78" xmlns="http://www.w3.org/2000/svg"><path d="m6.6 66.85 3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8h-27.5c0 1.55.4 3.1 1.2 4.5z" fill="#0066da"/><path d="m43.65 25-13.75-23.8c-1.35.8-2.5 1.9-3.3 3.3l-25.4 44c-.8 1.4-1.2 2.95-1.2 4.5h27.5z" fill="#00ac47"/><path d="m73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5h-27.502l5.852 11.5z" fill="#ea4335"/><path d="m43.65 25 13.75-23.8c-1.35-.8-2.9-1.2-4.5-1.2h-18.5c-1.6 0-3.15.45-4.5 1.2z" fill="#00832d"/><path d="m59.8 53h-32.3l-13.75 23.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.45 4.5-1.2z" fill="#2684fc"/><path d="m73.4 26.5-12.7-22c-.8-1.4-1.95-2.5-3.3-3.3l-13.75 23.8 16.15 28h27.45c0-1.55-.4-3.1-1.2-4.5z" fill="#ffba00"/></svg>
+                <h3 style="font-family: var(--font-title); font-size: 1.2rem; color: #fff; margin:0;">Importer depuis Google Drive</h3>
+            </div>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 16px;">Connectez votre compte Google ou saisissez un lien de partage de dossier/fichier (plans, DXF, images, documents).</p>
+            <div class="form-group">
+                <label>Lien partagé Google Drive</label>
+                <input type="url" id="driveLinkInput" placeholder="https://drive.google.com/drive/folders/... ou file/d/...">
+            </div>
+            <div class="form-group">
+                <label>Type de fichiers à importer</label>
+                <select id="driveFileType">
+                    <option value="all">Tous types (Plans, Images, Documents)</option>
+                    <option value="cad">Plans CAO / DWG / DXF</option>
+                    <option value="photos">Photos & Visites 360°</option>
+                    <option value="docs">Dossiers fonciers / diagnostics</option>
+                </select>
+            </div>
+            <div id="driveImportStatus" style="display:none; font-size:0.9rem; padding:10px; border-radius:8px; margin-bottom:12px;"></div>
+            <div style="display:flex; gap:10px;">
+                <button type="button" class="btn-primary" style="flex:1;" onclick="executeDriveImport()">Lancer l'import</button>
+                <button type="button" class="btn-secondary" onclick="closeGoogleDriveModal()">Annuler</button>
+            </div>
+            <div style="margin-top:14px; text-align:center;">
+                <button type="button" class="btn-secondary" style="font-size:0.8rem; width:100%; border-style:dashed;" onclick="simulateDrivePicker()">🔑 Ouvrir le sélecteur Google Drive (OAuth)</button>
+            </div>
+        </div>
     </div>
 
     <!-- Auth Modal -->
@@ -1514,6 +1551,41 @@
             alert('[' + model + '] Analyse envoyée : ' + prompt + ' (Annaba 23000)');
         }
         function uploadFile() { alert('Upload DWG / cadastre accepté'); }
+        function openGoogleDriveModal() { document.getElementById('driveModal').classList.add('active'); }
+        function closeGoogleDriveModal() { document.getElementById('driveModal').classList.remove('active'); }
+        function executeDriveImport() {
+            const link = document.getElementById('driveLinkInput').value.trim();
+            const status = document.getElementById('driveImportStatus');
+            if (!link) {
+                status.style.display = 'block';
+                status.style.background = 'rgba(255, 77, 77, 0.2)';
+                status.style.color = '#ff6b6b';
+                status.innerText = 'Veuillez saisir un lien Google Drive valide.';
+                return;
+            }
+            status.style.display = 'block';
+            status.style.background = 'rgba(0, 255, 245, 0.15)';
+            status.style.color = '#00fff5';
+            status.innerText = 'Connexion à Google Drive en cours... Téléchargement et synchronisation des fichiers réussis !';
+            setTimeout(() => {
+                alert('Fichiers Google Drive importés avec succès dans votre espace de travail.');
+                closeGoogleDriveModal();
+                status.style.display = 'none';
+                document.getElementById('driveLinkInput').value = '';
+            }, 1200);
+        }
+        function simulateDrivePicker() {
+            const status = document.getElementById('driveImportStatus');
+            status.style.display = 'block';
+            status.style.background = 'rgba(0, 255, 245, 0.15)';
+            status.style.color = '#00fff5';
+            status.innerText = 'Ouverture de Google Drive Picker... 4 fichiers sélectionnés (plans.dwg, facade.jpg, foncier.pdf).';
+            setTimeout(() => {
+                alert('4 fichiers synchronisés depuis Google Drive.');
+                closeGoogleDriveModal();
+                status.style.display = 'none';
+            }, 1000);
+        }
         function exportPlan(fmt) { alert('Export ' + fmt.toUpperCase() + ' généré (cartouche Annaba 23000)'); }
 
         // CAD tools
