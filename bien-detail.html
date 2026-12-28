@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Agence Immobilière Les Beaux Séjours — Détail du bien</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Inter:wght@400;500&family=Rajdhani:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles/style.css">
+</head>
+<body>
+<header></header>
+<div class="mobile-nav" id="mobileNav"></div>
+<main id="propertyDetail" style="max-width:1200px;margin:2rem auto;padding:0 1rem;">
+  <div id="propertyContent"></div>
+</main>
+<footer></footer>
+<div id="toast" class="toast"></div>
+<div id="bookingModal" class="modal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);z-index:2000;align-items:center;justify-content:center;">
+  <div class="modal-content" style="background:var(--glass);border:1px solid var(--glass-border);border-radius:8px;padding:2rem;max-width:420px;width:90%;">
+    <h2 style="margin-top:0;color:var(--accent-cyan);">Réserver une visite</h2>
+    <form id="bookingForm" onsubmit="handleBookingSubmit(event)">
+      <input type="hidden" id="propertyId">
+      <label style="display:block;margin:1rem 0 0.25rem;color:var(--text-secondary);">Date</label>
+      <input type="date" id="visitDate" required style="width:100%;padding:0.6rem;border-radius:8px;border:1px solid var(--glass-border);background:#111;background:var(--bg-darker);color:var(--text-primary);">
+      <label style="display:block;margin:1rem 0 0.25rem;color:var(--text-secondary);">Heure</label>
+      <input type="time" id="visitTime" required style="width:100%;padding:0.6rem;border-radius:8px;border:1px solid var(--glass-border);background:#111;background:var(--bg-darker);color:var(--text-primary);">
+      <div style="display:flex;gap:1rem;margin-top:1.5rem;">
+        <button type="button" class="btn secondary" onclick="closeBookingModal()" style="flex:1;">Annuler</button>
+        <button type="submit" class="btn" style="flex:1;">Confirmer</button>
+      </div>
+    </form>
+  </div>
+</div>
+<script src="scripts/app.js"></script>
+<script src="scripts/data.js"></script>
+<script src="scripts/auth.js"></script>
+<script src="scripts/properties.js"></script>
+<script src="scripts/forms.js"></script>
+<script>
+function loadPropertyDetail(propertyId) {
+  const container = document.getElementById('propertyContent');
+  const prop = getPropertyById(propertyId);
+  if (!prop) {
+    container.innerHTML = '<p style="text-align:center;color:var(--accent-magenta);">Bien introuvable.</p>';
+    return;
+  }
+  let html = `<div class="card" style="max-width:100%;overflow:hidden;">
+    <div style="position:relative;">
+      <div id="carousel" style="display:flex;overflow:hidden;height:420px;">
+        ${prop.images.map((img,i) => `<img src="${img}" style="min-width:100%;object-fit:cover;transition:transform .4s;" alt="Photo ${i+1}">`).join('')}
+      </div>
+      <div style="position:absolute;top:12px;left:12px;display:flex;gap:0.5rem;">
+        <span class="badge">${prop.type.toUpperCase()}</span>
+        <span class="badge" style="background:var(--accent-magenta);">${prop.category.replace('_',' ')}</span>
+      </div>
+    </div>
+    <div class="content" style="padding:2rem;">
+      <h2 style="text-align:left;margin:0 0 0.5rem;">${prop.title}</h2>
+      <div style="color:var(--accent-cyan);font-size:1.6rem;font-weight:600;margin-bottom:1rem;">${formatPrice(prop.price, prop.currency)}</div>
+      <div style="display:flex;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap;">
+        <div style="background:rgba(0,255,245,0.1);padding:0.4rem 0.8rem;border-radius:6px;border:1px solid var(--glass-border);">${prop.surface} m²</div>
+        ${prop.bedrooms ? `<div style="background:rgba(0,255,245,0.1);padding:0.4rem 0.8rem;border-radius:6px;border:1px solid var(--glass-border);">${prop.bedrooms} chambres</div>` : ''}
+        <div style="background:rgba(0,255,245,0.1);padding:0.4rem 0.8rem;border-radius:6px;border:1px solid var(--glass-border);">DPE ${prop.dpe || 'N/A'}</div>
+        <div style="background:rgba(0,255,245,0.1);padding:0.4rem 0.8rem;border-radius:6px;border:1px solid var(--glass-border);">GES ${prop.ges || 'N/A'}</div>
+      </div>
+      <p style="max-width:none;line-height:1.7;color:var(--text-secondary);">${prop.description}</p>
+      <h3 style="margin:2rem 0 1rem;color:var(--accent-cyan);">Équipements</h3>
+      <ul style="columns:2;gap:1.5rem;color:var(--text-secondary);">${(prop.equipments||[]).map(e=>`<li>${e}</li>`).join('')}</ul>
+      <div style="margin:2.5rem 0 1.5rem;padding:1.5rem;background:#0b0b16;border:1px solid var(--glass-border);border-radius:8px;">
+        <h3 style="margin:0 0 1rem;color:var(--accent-cyan);">Simulateur de mensualité</h3>
+        <div style="display:flex;gap:1rem;align-items:flex-end;flex-wrap:wrap;">
+          <div style="flex:1;min-width:140px;">
+            <label style="display:block;margin-bottom:0.25rem;color:var(--text-secondary);">Apport (€)</label>
+            <input type="number" id="apport" value="50000" style="width:100%;padding:0.6rem;border-radius:6px;border:1px solid var(--glass-border);background:#111;color:var(--text-primary);">
+          </div>
+          <div style="flex:1;min-width:140px;">
+            <label style="display:block;margin-bottom:0.25rem;color:var(--text-secondary);">Durée (ans)</label>
+            <input type="number" id="duree" value="20" style="width:100%;padding:0.6rem;border-radius:6px;border:1px solid var(--glass-border);background:#111;color:var(--text-primary);">
+          </div>
+          <button class="btn" onclick="calculateMonthlyPayment(${prop.price})">Calculer</button>
+        </div>
+        <div id="monthlyResult" style="margin-top:1rem;font-size:1.4rem;color:var(--accent-cyan);font-weight:600;"></div>
+      </div>
+      <button class="btn" style="width:100%;margin-top:1rem;" onclick="openBookingModal('${propertyId}')">Réserver une visite</button>
+    </div>
+  </div>`;
+  container.innerHTML = html;
+}
+
+function calculateMonthlyPayment(price) {
+  const apport = parseFloat(document.getElementById('apport').value) || 0;
+  const duree = parseInt(document.getElementById('duree').value) || 20;
+  const capital = price - apport;
+  const taux = 0.035;
+  const n = duree * 12;
+  const monthly = (capital * taux / 12) / (1 - Math.pow(1 + taux / 12, -n));
+  document.getElementById('monthlyResult').innerHTML = `Mensualité estimée : ${monthly.toFixed(0)} €/mois`;
+}
+
+function openBookingModal(id) {
+  document.getElementById('propertyId').value = id;
+  document.getElementById('bookingModal').style.display = 'flex';
+}
+
+function closeBookingModal() {
+  document.getElementById('bookingModal').style.display = 'none';
+}
+
+function initDetailPage() {
+  renderHeader();
+  renderFooter();
+  const params = new URLSearchParams(window.location.search);
+  const id = params.get('id');
+  if (id) loadPropertyDetail(id);
+}
+window.onload = initDetailPage;
+</script>
+</body>
+</html>

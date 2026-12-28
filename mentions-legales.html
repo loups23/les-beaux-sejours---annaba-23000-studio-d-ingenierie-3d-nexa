@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mentions Légales & Conformité LPD/RGPD - Les Beaux Séjours</title>
+    <meta name="description" content="Mentions légales, politique de confidentialité, conformité LPD Suisse, RGPD européen et protection des données de l'Agence Immobilière Les Beaux Séjours.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles/style.css">
+    <style>
+        .legal-container {
+            max-width: 1000px;
+            margin: 2rem auto 4rem auto;
+            padding: 0 1.5rem;
+        }
+        .legal-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        .legal-badge {
+            display: inline-block;
+            font-family: 'Rajdhani', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 0.85rem;
+            color: var(--accent-cyan);
+            border: 1px solid rgba(0, 255, 245, 0.4);
+            padding: 0.35rem 1rem;
+            border-radius: 999px;
+            background: rgba(0, 255, 245, 0.05);
+            margin-bottom: 1rem;
+        }
+        .legal-nav-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            justify-content: center;
+            margin-bottom: 2.5rem;
+        }
+        .legal-nav-pills a {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 0.95rem;
+            text-decoration: none;
+            color: var(--text-secondary);
+            background: rgba(13, 13, 26, 0.7);
+            border: 1px solid var(--glass-border);
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            transition: var(--transition);
+        }
+        .legal-nav-pills a:hover {
+            color: var(--accent-cyan);
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 10px rgba(0, 255, 245, 0.2);
+        }
+        .legal-card {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            padding: 2.5rem;
+            margin-bottom: 2.5rem;
+            backdrop-filter: blur(16px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            position: relative;
+        }
+        .legal-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 2rem;
+            right: 2rem;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+        }
+        .legal-card h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            color: var(--accent-cyan);
+            margin-top: 0;
+            margin-bottom: 1.5rem;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .legal-card h3 {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.25rem;
+            color: var(--text-primary);
+            margin-top: 1.5rem;
+            margin-bottom: 0.75rem;
+            border-left: 3px solid var(--accent-magenta);
+            padding-left: 0.75rem;
+        }
+        .legal-card p, .legal-card ul {
+            font-size: 0.95rem;
+            line-height: 1.7;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+        .legal-card ul {
+            padding-left: 1.5rem;
+        }
+        .legal-card li {
+            margin-bottom: 0.5rem;
+        }
+        .legal-card strong {
+            color: var(--text-primary);
+        }
+        .highlight-box {
+            background: rgba(0, 255, 245, 0.03);
+            border-left: 4px solid var(--accent-cyan);
+            padding: 1rem 1.25rem;
+            margin: 1.25rem 0;
+            border-radius: 0 var(--radius) var(--radius) 0;
+        }
+        .cookie-control-panel {
+            background: rgba(11, 11, 22, 0.8);
+            border: 1px solid rgba(255, 0, 255, 0.25);
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            margin-top: 1.5rem;
+        }
+        .cookie-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .cookie-row:last-child {
+            border-bottom: none;
+        }
+        .cookie-info {
+            max-width: 75%;
+        }
+        .cookie-info h4 {
+            margin: 0 0 0.25rem 0;
+            color: var(--text-primary);
+            font-size: 1rem;
+        }
+        .cookie-info p {
+            margin: 0;
+            font-size: 0.85rem;
+        }
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 46px;
+            height: 24px;
+        }
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #222;
+            transition: .4s;
+            border-radius: 24px;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 3px;
+            bottom: 3px;
+            background-color: var(--text-secondary);
+            transition: .4s;
+            border-radius: 50%;
+        }
+        input:checked + .slider {
+            background-color: rgba(0, 255, 245, 0.25);
+            border-color: var(--accent-cyan);
+        }
+        input:checked + .slider:before {
+            transform: translateX(22px);
+            background-color: var(--accent-cyan);
+            box-shadow: 0 0 8px var(--accent-cyan);
+        }
+        input:disabled + .slider {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <div id="app-header"></div>
+
+    <main class="legal-container">
+        <header class="legal-header">
+            <div class="legal-badge">Cadre Réglementaire & Sécurité MyTok</div>
+            <h1 style="font-family:'Orbitron',sans-serif; color:var(--text-primary); margin-bottom: 0.5rem;">Conformité Juridique</h1>
+            <p style="color:var(--text-secondary);">Transparence absolue, protection des données personnelles (RGPD & LPD Suisse) et conditions d'exploitation du service.</p>
+        </header>
+
+        <nav class="legal-nav-pills" aria-label="Navigation interne des mentions légales">
+            <a href="#mentions">1. Mentions Légales</a>
+            <a href="#donnees">2. Données & Confidentialité</a>
+            <a href="#lpd">3. Protocole LPD Suisse</a>
+            <a href="#cookies">4. Gestion des Cookies</a>
+            <a href="#cgu">5. Conditions d'Utilisation</a>
+        </nav>
+
+        <section id="mentions" class="legal-card">
+            <h2><span style="color:var(--accent-magenta);">#</span> Éditeur & Mentions Légales</h2>
+            <p>Conformément aux obligations de transparence légale pour les services immobiliers numériques :</p>
+            <ul>
+                <li><strong>Raison sociale :</strong> Agence Immobilière Les Beaux Séjours SAS</li>
+                <li><strong>Enseigne commerciale :</strong> Les Beaux Séjours - Immobilier d'Exception & Terroirs</li>
+                <li><strong>Siège social :</strong> 14 Promenade des Bastions, 1204 Genève (Suisse) / Antenne France : Boulevard de la Croisette, 06400 Cannes</li>
+                <li><strong>Forme juridique :</strong> Société de courtage immobilier et gestion d'actifs</li>
+                <li><strong>Numéro d'immatriculation (IDE/RCS) :</strong> CHE-482.910.334 / RCS Cannes B 918 203 119</li>
+                <li><strong>Carte Professionnelle :</strong> CPI 0605 2024 000 001 428 délivrée par la CCI Nice-Côte d'Azur (Transactions sur immeubles et fonds de commerce)</li>
+                <li><strong>Garantie financière :</strong> QBE Insurance Europe Ltd (Garantie transaction 2 500 000 EUR sans perception de fonds)</li>
+                <li><strong>Responsable de publication :</strong> Direction Générale - Contact administration : <a href="mailto:contact.mytok.app@gmail.com" style="color:var(--accent-cyan); text-decoration:none;">contact.mytok.app@gmail.com</a></li>
+                <li><strong>Hébergement et Architecture Cloud :</strong> Plateforme distribuée sécurisée par MyTok WebApp AI Core & Serveurs Haute Disponibilité (Zurich / Francfort).</li>
+            </ul>
+        </section>
+
+        <section id="donnees" class="legal-card">
+            <h2><span style="color:var(--accent-magenta);">#</span> Protection des Données (RGPD & Droits d'Effacement)</h2>
+            <p>Dans le cadre de nos activités de recherche, visite, négociation et estimation de propriétés (villas, immeubles, terrains constructibles et parcelles agricoles), nous collectons exclusivement les données strictement nécessaires au traitement de vos dossiers :</p>
+            <ul>
+                <li><strong>Données collectées :</strong> Nom complet, adresse e-mail, numéro de téléphone, critères de recherche et historique de consultation des annonces.</li>
+                <li><strong>Finalités :</strong> Organisation des rendez-vous de visite, transmission des dossiers d'estimation vénale, mise en relation avec le courtier en charge du mandat et alertes personnalisées.</li>
+                <li><strong>Sécurité des API & Signatures :</strong> Conformément aux standards MyTok, chaque flux applicatif est horodaté avec vérification anti-rejeu. Aucune donnée confidentielle n'est cédée, louée ni revendue à des tiers.</li>
+                <li><strong>Exercice de vos droits :</strong> Vous disposez d'un droit total d'accès, de rectification, de portabilité et de suppression intégrale de vos données. Cette action peut être effectuée en un clic depuis votre <a href="connexion.html" style="color:var(--accent-cyan); text-decoration:none;">Espace Compte</a> ou par e-mail direct à <strong>contact.mytok.app@gmail.com</strong>.</li>
+            </ul>
+        </section>
+
+        <section id="lpd" class="legal-card">
+            <h2><span style="color:var(--accent-magenta);">#</span> Protocole LPD Suisse & Données Sensorielles</h2>
+            <div class="highlight-box">
+                <strong>Standard de Confidentialité Avancée :</strong> En stricte application de la nouvelle Loi fédérale sur la protection des données (nLPD Suisse - Module 496), notre plateforme applique un protocole d'étanchéité absolue pour toute visite virtuelle ou interaction interactive. 
+            </div>
+            <h3>Garanties Sensorielles et Visuelles :</h3>
+            <ul>
+                <li><strong>Aucune captation clandestine :</strong> Aucun enregistrement de capteurs (caméra ou microphone) n'est jamais activé en arrière-plan. Lors de sessions de télé-visite guidée avec un agent, un voyant cyan clignotant signale l'activation du flux visuel et un voyant magenta l'entrée audio.</li>
+                <li><strong>Kill-Switch Matériel et Logiciel :</strong> L'utilisateur conserve en temps réel la possibilité de couper instantanément toute liaison de flux ou de révoquer l'autorisation de son navigateur sans latence.</li>
+                <li><strong>Mode Consultation Éphémère :</strong> Les échanges préliminaires, simulations de financement et consultations de fiches détaillées s'effectuent sans persistance non sollicitée de cookies de pistage trans-sites.</li>
+            </ul>
+        </section>
+
+        <section id="cookies" class="legal-card">
+            <h2><span style="color:var(--accent-magenta);">#</span> Gestion des Traceurs & Cookies</h2>
+            <p>Notre site web utilise une politique de traceurs minimale axée exclusivement sur les performances d'affichage et l'authentification sécurisée :</p>
+            
+            <div class="cookie-control-panel">
+                <div class="cookie-row">
+                    <div class="cookie-info">
+                        <h4>Cookies Techniques & Session MyTok (Obligatoires)</h4>
+                        <p>Nécessaires au maintien de votre session connectée, à la mémorisation de votre panier d'offres favorites et à l'intégrité de la sécurité du site.</p>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" checked disabled>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="cookie-row">
+                    <div class="cookie-info">
+                        <h4>Préférences d'Affichage Néon & Ergonomie</h4>
+                        <p>Sauvegarde vos filtres de catalogue (prix, typologie, devise chf/eur) et vos réglages de contrastes visuels.</p>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="prefCookiesToggle" checked onchange="saveCookiePreferences()">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="cookie-row">
+                    <div class="cookie-info">
+                        <h4>Mesures d'Audience Anonymisées</h4>
+                        <p>Statistiques globales de navigation sans profilage individuel ni croisement publicitaire externe.</p>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="analyticsCookiesToggle" onchange="saveCookiePreferences()">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+            <div style="margin-top: 1.25rem; text-align: right;">
+                <button class="btn" onclick="saveCookiePreferences(true)">Enregistrer mes préférences</button>
+            </div>
+        </section>
+
+        <section id="cgu" class="legal-card">
+            <h2><span style="color:var(--accent-magenta);">#</span> Conditions Générales d'Utilisation</h2>
+            <p>L'accès au site implique l'acceptation sans réserve des dispositions suivantes :</p>
+            <ul>
+                <li><strong>Exactitude des Annonces :</strong> Les informations, photographies, plans de masse, calculs de rendement locatif et surfaces DPE sont régulièrement contrôlés par nos conseillers mais n'ont pas de valeur contractuelle unilatérale avant l'établissement du compromis de vente certifié chez notaire.</li>
+                <li><strong>Simulateurs et Estimations :</strong> Les estimations calculées en ligne via le formulaire de valorisation constituent des fourchettes indicatives basées sur les tendances locales de marché et requièrent une visite sur place d'un expert diplômé pour confirmation d'expertise vénale.</li>
+                <li><strong>Accès Réservé Administrateur :</strong> Le panneau d'administration et les fonctions d'édition des flux immobiliers sont strictement réservés à l'opérateur habilité (<code style="color:var(--accent-cyan);">contact.mytok.app@gmail.com</code>). Toute tentative d'intrusion ou d'élévation de privilèges non autorisée fait l'objet d'un signalement automatisé.</li>
+                <li><strong>Propriété Intellectuelle :</strong> L'ensemble des chartes graphiques Energy Mirrors Floating, interfaces néon, logos et développements logiciels MyTok constituent des créations protégées par le droit d'auteur international.</li>
+            </ul>
+        </section>
+    </main>
+
+    <div id="app-footer"></div>
+    <div id="toast" class="toast"></div>
+
+    <script src="scripts/data.js"></script>
+    <script src="scripts/auth.js"></script>
+    <script src="scripts/properties.js"></script>
+    <script src="scripts/forms.js"></script>
+    <script src="scripts/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof renderHeader === 'function') renderHeader();
+            if (typeof renderFooter === 'function') renderFooter();
+            
+            // Récupérer préférences enregistrées
+            const savedPrefs = localStorage.getItem('mytok_cookie_consent');
+            if (savedPrefs) {
+                try {
+                    const parsed = JSON.parse(savedPrefs);
+                    const prefEl = document.getElementById('prefCookiesToggle');
+                    const anaEl = document.getElementById('analyticsCookiesToggle');
+                    if (prefEl) prefEl.checked = !!parsed.preferences;
+                    if (anaEl) anaEl.checked = !!parsed.analytics;
+                } catch(e) {}
+            }
+        });
+
+        function saveCookiePreferences(manualConfirm = false) {
+            const prefEl = document.getElementById('prefCookiesToggle');
+            const anaEl = document.getElementById('analyticsCookiesToggle');
+            const payload = {
+                necessary: true,
+                preferences: prefEl ? prefEl.checked : true,
+                analytics: anaEl ? anaEl.checked : false,
+                updatedAt: new Date().toISOString()
+            };
+            localStorage.setItem('mytok_cookie_consent', JSON.stringify(payload));
+            if (manualConfirm && typeof showToast === 'function') {
+                showToast('Préférences de confidentialité enregistrées avec succès', 'success');
+            }
+        }
+    </script>
+</body>
+</html>

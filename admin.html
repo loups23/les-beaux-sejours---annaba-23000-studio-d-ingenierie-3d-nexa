@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administration Privée — Agence Immobilière Les Beaux Séjours</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;900&family=Rajdhani:wght@500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles/style.css">
+</head>
+<body class="admin-page">
+    <div id="app-header"></div>
+
+    <main class="container admin-container" id="adminMainContent">
+        <section id="authBarrier" class="glass-panel auth-barrier">
+            <div class="barrier-glow"></div>
+            <span class="badge-tag badge-neon-magenta">ACCÈS RESTREINT HAUTE SÉCURITÉ</span>
+            <h1 class="text-gradient-cyan">Panneau d'Administration</h1>
+            <p class="barrier-desc">Ce terminal de gestion est strictement réservé à la direction générale de l'agence. Une authentification active avec l'adresse autorisée est requise.</p>
+            <div class="barrier-allowed-box">
+                <span class="label-terminal">COMPTE DÉSIGNÉ :</span>
+                <code class="allowed-email">contact.mytok.app@gmail.com</code>
+            </div>
+            <div class="barrier-actions">
+                <a href="connexion.html" class="btn btn-primary">Ouvrir la session sécurisée</a>
+                <a href="index.html" class="btn btn-secondary">Retour au site public</a>
+            </div>
+        </section>
+
+        <section id="adminDashboard" class="admin-dashboard" style="display:none;">
+            <header class="admin-dashboard-header glass-card">
+                <div>
+                    <span class="badge-tag badge-neon-cyan">SUPER ADMIN EN LIGNE</span>
+                    <h1 class="admin-title">Console Centrale de Pilotage</h1>
+                    <p class="admin-subtitle">Supervision complète du parc immobilier, des médias visuels et des interactions prospects.</p>
+                </div>
+                <div class="admin-quick-stats">
+                    <div class="stat-pill"><span class="stat-num" id="statTotalProps">0</span><span class="stat-lbl">Biens</span></div>
+                    <div class="stat-pill"><span class="stat-num" id="statTotalVentes">0</span><span class="stat-lbl">Ventes</span></div>
+                    <div class="stat-pill"><span class="stat-num" id="statTotalLocs">0</span><span class="stat-lbl">Locations</span></div>
+                    <div class="stat-pill"><span class="stat-num" id="statTotalMsgs">0</span><span class="stat-lbl">Demandes</span></div>
+                </div>
+            </header>
+
+            <div class="admin-tabs-nav">
+                <button class="admin-tab-btn active" id="tabBtnProps" onclick="switchAdminTab('props')">Gestion des Biens Immobiliers</button>
+                <button class="admin-tab-btn" id="tabBtnEditor" onclick="switchAdminTab('editor')">+ Créer une Annonce</button>
+                <button class="admin-tab-btn" id="tabBtnInquiries" onclick="switchAdminTab('inquiries')">Messagerie & Rendez-vous</button>
+            </div>
+
+            <!-- TAB 1 : INVENTAIRE ET ACTIONS -->
+            <div id="tabContentProps" class="admin-tab-content active">
+                <div class="admin-toolbar glass-card">
+                    <input type="text" id="adminSearchInput" class="input-neon" placeholder="Rechercher par titre, ville, référence..." oninput="filterAdminPropertiesTable()">
+                    <select id="adminFilterCategory" class="select-neon" onchange="filterAdminPropertiesTable()">
+                        <option value="">Toutes catégories</option>
+                        <option value="villa">Villas avec Piscine</option>
+                        <option value="immeuble">Immeubles de Rapport</option>
+                        <option value="terrain_constructible">Terrains Constructibles</option>
+                        <option value="terrain_agricole">Terrains Agricoles</option>
+                        <option value="appartement">Appartements & Attiques</option>
+                    </select>
+                    <button class="btn btn-primary" onclick="prepareNewPropertyForm()">+ Nouveau Bien</button>
+                </div>
+
+                <div class="table-responsive glass-card">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Visuel</th>
+                                <th>Référence / Titre</th>
+                                <th>Type & Catégorie</th>
+                                <th>Localisation</th>
+                                <th>Prix</th>
+                                <th>À la une</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminPropertiesTableBody">
+                            <!-- Injection dynamique des lignes -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TAB 2 : FORMULAIRE D'ÉDITION / CRÉATION -->
+            <div id="tabContentEditor" class="admin-tab-content">
+                <form id="propertyEditorForm" class="glass-card property-editor" onsubmit="handleAdminPropertySave(event)">
+                    <h3 id="editorTitle" class="text-gradient-cyan">Ajouter une Nouvelle Propriété</h3>
+                    <input type="hidden" id="propId" value="">
+
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label for="propTitle">Titre de l'annonce *</label>
+                            <input type="text" id="propTitle" class="input-neon" required placeholder="ex: Somptueuse Villa Contemporaine avec Vue Panoramique">
+                        </div>
+                        <div class="form-group">
+                            <label for="propCity">Ville / Secteur *</label>
+                            <input type="text" id="propCity" class="input-neon" required placeholder="ex: Biarritz (64200)">
+                        </div>
+                    </div>
+
+                    <div class="form-row-3">
+                        <div class="form-group">
+                            <label for="propType">Type de Transaction *</label>
+                            <select id="propType" class="select-neon" required>
+                                <option value="vente">Vente</option>
+                                <option value="location">Location</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="propCategory">Catégorie de Bien *</label>
+                            <select id="propCategory" class="select-neon" required>
+                                <option value="villa">Villa avec piscine</option>
+                                <option value="immeuble">Immeuble</option>
+                                <option value="terrain_constructible">Terrain constructible</option>
+                                <option value="terrain_agricole">Terrain agricole</option>
+                                <option value="appartement">Appartement de standing</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="propPrice">Prix demandé (€) *</label>
+                            <input type="number" id="propPrice" class="input-neon" required min="100" placeholder="ex: 1450000">
+                        </div>
+                    </div>
+
+                    <div class="form-row-4">
+                        <div class="form-group">
+                            <label for="propArea">Surface habitable / terrain (m²) *</label>
+                            <input type="number" id="propArea" class="input-neon" required min="1" placeholder="ex: 380">
+                        </div>
+                        <div class="form-group">
+                            <label for="propRooms">Nombre de pièces</label>
+                            <input type="number" id="propRooms" class="input-neon" min="0" value="0" placeholder="ex: 8">
+                        </div>
+                        <div class="form-group">
+                            <label for="propBedrooms">Chambres</label>
+                            <input type="number" id="propBedrooms" class="input-neon" min="0" value="0" placeholder="ex: 5">
+                        </div>
+                        <div class="form-group">
+                            <label for="propDpe">Classe Énergétique (DPE)</label>
+                            <select id="propDpe" class="select-neon">
+                                <option value="A">A (Très économe)</option>
+                                <option value="B">B</option>
+                                <option value="C">C</option>
+                                <option value="D">D</option>
+                                <option value="E">E</option>
+                                <option value="F">F</option>
+                                <option value="G">G</option>
+                                <option value="Vierge">Vierge / Non soumis</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="propImage">URL de la photographie principale (HD) *</label>
+                        <input type="url" id="propImage" class="input-neon" required placeholder="https://images.unsplash.com/..." onchange="updateImagePreview(this.value)">
+                        <div class="image-live-preview" id="imagePreviewBox">
+                            <img id="previewImg" src="" alt="Aperçu du média" style="display:none;">
+                            <span id="previewPlaceholder" class="preview-hint">L'aperçu de la photographie s'affichera ici</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="propDescription">Description détaillée du bien *</label>
+                        <textarea id="propDescription" class="textarea-neon" rows="5" required placeholder="Détaillez les prestations haut de gamme, l'exposition, les équipements techniques et le charme unique du lieu..."></textarea>
+                    </div>
+
+                    <div class="form-group-checkbox">
+                        <label class="checkbox-container">
+                            <input type="checkbox" id="propFeatured">
+                            <span class="checkmark"></span>
+                            Mettre en vedette dans le carrousel d'accueil 'Energy Mirrors'
+                        </label>
+                    </div>
+
+                    <div class="form-actions-bar">
+                        <button type="submit" class="btn btn-primary" id="saveBtn">Enregistrer les modifications</button>
+                        <button type="button" class="btn btn-secondary" onclick="resetPropertyEditor()">Annuler / Réinitialiser</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- TAB 3 : MESSAGES ET DEMANDES DE RENDEZ-VOUS -->
+            <div id="tabContentInquiries" class="admin-tab-content">
+                <div class="inquiries-grid">
+                    <div class="glass-card">
+                        <div class="card-header-flex">
+                            <h3 class="text-gradient-cyan">Messages du Formulaire de Contact</h3>
+                            <span class="badge-tag" id="countContactMsgs">0 reçu</span>
+                        </div>
+                        <div id="adminMessagesContainer" class="inquiries-list">
+                            <!-- Messages injectés ici -->
+                        </div>
+                    </div>
+
+                    <div class="glass-card">
+                        <div class="card-header-flex">
+                            <h3 class="text-gradient-magenta">Demandes de Visite Programmées</h3>
+                            <span class="badge-tag badge-neon-magenta" id="countReservations">0 visite</span>
+                        </div>
+                        <div id="adminReservationsContainer" class="inquiries-list">
+                            <!-- Rendez-vous injectés ici -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="app-footer"></div>
+    <div id="toast" class="toast"></div>
+
+    <script src="scripts/data.js"></script>
+    <script src="scripts/auth.js"></script>
+    <script src="scripts/properties.js"></script>
+    <script src="scripts/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            renderHeader();
+            renderFooter();
+            checkAdminAuthorization();
+        });
+
+        function checkAdminAuthorization() {
+            const user = getCurrentUser();
+            const barrier = document.getElementById('authBarrier');
+            const dashboard = document.getElementById('adminDashboard');
+
+            if (user && user.email === ADMIN_EMAIL) {
+                barrier.style.display = 'none';
+                dashboard.style.display = 'block';
+                loadDashboardData();
+            } else {
+                barrier.style.display = 'block';
+                dashboard.style.display = 'none';
+            }
+        }
+
+        function switchAdminTab(tab) {
+            document.getElementById('tabContentProps').classList.toggle('active', tab === 'props');
+            document.getElementById('tabContentEditor').classList.toggle('active', tab === 'editor');
+            document.getElementById('tabContentInquiries').classList.toggle('active', tab === 'inquiries');
+
+            document.getElementById('tabBtnProps').classList.toggle('active', tab === 'props');
+            document.getElementById('tabBtnEditor').classList.toggle('active', tab === 'editor');
+            document.getElementById('tabBtnInquiries').classList.toggle('active', tab === 'inquiries');
+
+            if (tab === 'props') {
+                renderPropertiesTable();
+            } else if (tab === 'inquiries') {
+                renderInquiries();
+            }
+        }
+
+        function loadDashboardData() {
+            renderPropertiesTable();
+            renderInquiries();
+            updateDashboardCounters();
+        }
+
+        function updateDashboardCounters() {
+            const props = getAllProperties();
+            const messages = getAdminMessages();
+            const res = typeof getAdminReservations === 'function' ? getAdminReservations() : [];
+
+            document.getElementById('statTotalProps').textContent = props.length;
+            document.getElementById('statTotalVentes').textContent = props.filter(p => p.type === 'vente').length;
+            document.getElementById('statTotalLocs').textContent = props.filter(p => p.type === 'location').length;
+            document.getElementById('statTotalMsgs').textContent = messages.length + res.length;
+        }
+
+        function renderPropertiesTable(list) {
+            const tbody = document.getElementById('adminPropertiesTableBody');
+            const items = list || getAllProperties();
+            tbody.innerHTML = '';
+
+            if (items.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="text-center-muted">Aucun bien immobilier enregistré dans la base active.</td></tr>';
+                return;
+            }
+
+            items.forEach(prop => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>
+                        <img src="${prop.image}" alt="${prop.title}" class="table-thumb-preview" onerror="this.src='https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=400&q=80'">
+                    </td>
+                    <td>
+                        <strong class="table-prop-title">${prop.title}</strong><br>
+                        <span class="table-prop-ref">RÉF: ${prop.id}</span>
+                    </td>
+                    <td>
+                        <span class="badge-table ${prop.type === 'vente' ? 'badge-sale' : 'badge-rent'}">${prop.type.toUpperCase()}</span>
+                        <span class="table-cat-text">${prop.category.replace('_', ' ')}</span>
+                    </td>
+                    <td>${prop.city}</td>
+                    <td class="table-price-highlight">${formatPrice(prop.price, 'EUR')}</td>
+                    <td>
+                        <button class="btn-pill-toggle ${prop.featured ? 'active' : ''}" onclick="toggleFeaturedProperty('${prop.id}')">
+                            ${prop.featured ? '★ En vedette' : '☆ Standard'}
+                        </button>
+                    </td>
+                    <td class="table-actions-cell">
+                        <button class="action-icon-btn edit-btn" title="Modifier" onclick="populateEditor('${prop.id}')">✎</button>
+                        <button class="action-icon-btn delete-btn" title="Supprimer" onclick="confirmDeleteProperty('${prop.id}')">✕</button>
+                        <a href="bien-detail.html?id=${prop.id}" target="_blank" class="action-icon-btn view-btn" title="Voir la fiche">↗</a>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function filterAdminPropertiesTable() {
+            const term = document.getElementById('adminSearchInput').value.toLowerCase().trim();
+            const cat = document.getElementById('adminFilterCategory').value;
+            const all = getAllProperties();
+
+            const filtered = all.filter(p => {
+                const matchCat = cat ? p.category === cat : true;
+                const matchTerm = !term || p.title.toLowerCase().includes(term) || p.city.toLowerCase().includes(term) || p.id.toLowerCase().includes(term);
+                return matchCat && matchTerm;
+            });
+
+            renderPropertiesTable(filtered);
+        }
+
+        function toggleFeaturedProperty(id) {
+            const all = getAllProperties();
+            const item = all.find(p => p.id === id);
+            if (item) {
+                item.featured = !item.featured;
+                saveProperty(item);
+                showToast(`Statut vedette mis à jour pour RÉF: ${id}`, 'success');
+                filterAdminPropertiesTable();
+                updateDashboardCounters();
+            }
+        }
+
+        function prepareNewPropertyForm() {
+            resetPropertyEditor();
+            switchAdminTab('editor');
+        }
+
+        function populateEditor(id) {
+            const all = getAllProperties();
+            const prop = all.find(p => p.id === id);
+            if (!prop) return;
+
+            document.getElementById('propId').value = prop.id;
+            document.getElementById('propTitle').value = prop.title;
+            document.getElementById('propCity').value = prop.city;
+            document.getElementById('propType').value = prop.type;
+            document.getElementById('propCategory').value = prop.category;
+            document.getElementById('propPrice').value = prop.price;
+            document.getElementById('propArea').value = prop.area;
+            document.getElementById('propRooms').value = prop.rooms || 0;
+            document.getElementById('propBedrooms').value = prop.bedrooms || 0;
+            document.getElementById('propDpe').value = prop.dpe || 'A';
+            document.getElementById('propImage').value = prop.image;
+            document.getElementById('propDescription').value = prop.description;
+            document.getElementById('propFeatured').checked = !!prop.featured;
+
+            updateImagePreview(prop.image);
+            document.getElementById('editorTitle').textContent = `Modifier l'annonce (RÉF: ${prop.id})`;
+            document.getElementById('saveBtn').textContent = 'Mettre à jour la propriété';
+            switchAdminTab('editor');
+        }
+
+        function resetPropertyEditor() {
+            document.getElementById('propertyEditorForm').reset();
+            document.getElementById('propId').value = '';
+            document.getElementById('editorTitle').textContent = 'Ajouter une Nouvelle Propriété';
+            document.getElementById('saveBtn').textContent = 'Enregistrer les modifications';
+            updateImagePreview('');
+        }
+
+        function updateImagePreview(url) {
+            const img = document.getElementById('previewImg');
+            const hint = document.getElementById('previewPlaceholder');
+            if (url && url.trim().length > 5) {
+                img.src = url;
+                img.style.display = 'block';
+                hint.style.display = 'none';
+            } else {
+                img.src = '';
+                img.style.display = 'none';
+                hint.style.display = 'block';
+            }
+        }
+
+        function handleAdminPropertySave(e) {
+            e.preventDefault();
+            const id = document.getElementById('propId').value || 'prop_' + Date.now();
+            const title = document.getElementById('propTitle').value.trim();
+            const city = document.getElementById('propCity').value.trim();
+            const type = document.getElementById('propType').value;
+            const category = document.getElementById('propCategory').value;
+            const price = parseFloat(document.getElementById('propPrice').value);
+            const area = parseFloat(document.getElementById('propArea').value);
+            const rooms = parseInt(document.getElementById('propRooms').value) || 0;
+            const bedrooms = parseInt(document.getElementById('propBedrooms').value) || 0;
+            const dpe = document.getElementById('propDpe').value;
+            const image = document.getElementById('propImage').value.trim();
+            const description = document.getElementById('propDescription').value.trim();
+            const featured = document.getElementById('propFeatured').checked;
+
+            const payload = {
+                id,
+                title,
+                city,
+                type,
+                category,
+                price,
+                area,
+                rooms,
+                bedrooms,
+                dpe,
+                image,
+                description,
+                featured
+            };
+
+            saveProperty(payload);
+            showToast('Propriété enregistrée avec succès dans la base', 'success');
+            resetPropertyEditor();
+            switchAdminTab('props');
+            updateDashboardCounters();
+        }
+
+        function confirmDeleteProperty(id) {
+            if (window.confirm(`Confirmez-vous la suppression définitive du bien RÉF: ${id} ? Cette action est irréversible.`)) {
+                deleteProperty(id);
+                showToast(`Propriété RÉF: ${id} supprimée définitivement`, 'info');
+                filterAdminPropertiesTable();
+                updateDashboardCounters();
+            }
+        }
+
+        function renderInquiries() {
+            const messages = getAdminMessages();
+            const reservations = typeof getAdminReservations === 'function' ? getAdminReservations() : [];
+
+            const msgContainer = document.getElementById('adminMessagesContainer');
+            const resContainer = document.getElementById('adminReservationsContainer');
+            document.getElementById('countContactMsgs').textContent = `${messages.length} reçu(s)`;
+            document.getElementById('countReservations').textContent = `${reservations.length} demande(s)`;
+
+            msgContainer.innerHTML = '';
+            if (messages.length === 0) {
+                msgContainer.innerHTML = '<div class="inquiry-empty">Aucun message reçu pour le moment.</div>';
+            } else {
+                messages.slice().reverse().forEach(msg => {
+                    const div = document.createElement('div');
+                    div.className = 'inquiry-card';
+                    div.innerHTML = `
+                        <div class="inquiry-header">
+                            <strong>${msg.name || 'Prospect Anonyme'}</strong>
+                            <span class="inquiry-date">${msg.date ? new Date(msg.date).toLocaleDateString('fr-FR') : 'Date non précisée'}</span>
+                        </div>
+                        <div class="inquiry-contact">📧 <a href="mailto:${msg.email}">${msg.email}</a> ${msg.phone ? ' | 📞 ' + msg.phone : ''}</div>
+                        ${msg.subject ? `<div class="inquiry-subject">Objet : ${msg.subject}</div>` : ''}
+                        <p class="inquiry-body">${msg.message}</p>
+                    `;
+                    msgContainer.appendChild(div);
+                });
+            }
+
+            resContainer.innerHTML = '';
+            if (reservations.length === 0) {
+                resContainer.innerHTML = '<div class="inquiry-empty">Aucune réservation de visite en attente.</div>';
+            } else {
+                reservations.slice().reverse().forEach(res => {
+                    const div = document.createElement('div');
+                    div.className = 'inquiry-card reservation-card';
+                    div.innerHTML = `
+                        <div class="inquiry-header">
+                            <strong>${res.userName || 'Client'}</strong>
+                            <span class="badge-tag badge-neon-cyan">${res.date} à ${res.time}</span>
+                        </div>
+                        <div class="inquiry-contact">📧 <a href="mailto:${res.userEmail}">${res.userEmail}</a> ${res.userPhone ? ' | 📞 ' + res.userPhone : ''}</div>
+                        <div class="inquiry-prop-ref">Bien visé : <strong>${res.propertyTitle || 'RÉF: ' + res.propertyId}</strong></div>
+                        ${res.notes ? `<p class="inquiry-body">Note client : ${res.notes}</p>` : ''}
+                    `;
+                    resContainer.appendChild(div);
+                });
+            }
+        }
+    </script>
+</body>
+</html>

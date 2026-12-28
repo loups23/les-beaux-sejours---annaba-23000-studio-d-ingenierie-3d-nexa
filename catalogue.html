@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catalogue des Biens — Agence Immobilière Les Beaux Séjours</title>
+    <meta name="description" content="Consultez l'ensemble de notre inventaire immobilier de prestige : villas avec piscine, appartements d'exception, immeubles de rapport, terrains constructibles et parcelles agricoles.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles/style.css">
+</head>
+<body class="cyber-page">
+    <div id="appHeader"></div>
+
+    <main class="catalogue-main-container">
+        <section class="hero-section-compact" aria-labelledby="catalogue-title">
+            <div class="cyber-glow-orb cyan-glow"></div>
+            <div class="cyber-glow-orb magenta-glow"></div>
+            <div class="section-inner header-text-center">
+                <span class="status-pill cyber-pill">INVENTAIRE OFFICIEL &bull; TEMPS RÉEL</span>
+                <h1 id="catalogue-title" class="glitch-title">CATALOGUE IMMOBILIER</h1>
+                <p class="lead-text">Explorez nos opportunités d'exception : résidences haut de gamme, investissements locatifs, domaines agricoles et terrains d'envergure.</p>
+            </div>
+        </section>
+
+        <section class="catalogue-content-section" aria-label="Recherche et filtres d'annonces">
+            <div class="section-inner">
+                <div class="filter-mirror-panel glass-card">
+                    <div class="filter-bar-header">
+                        <div class="filter-title-group">
+                            <svg class="neon-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
+                            <span class="panel-label">FILTRES DE RECHERCHE AVANCÉE</span>
+                        </div>
+                        <button type="button" id="btnResetFilters" class="btn-cyber-outline small-btn">RÉINITIALISER LES FILTRES</button>
+                    </div>
+
+                    <form id="catalogueFilterForm" class="filter-grid-layout" onsubmit="return false;">
+                        <div class="filter-field-box">
+                            <label for="filterTransaction" class="cyber-label">TRANSACTION</label>
+                            <div class="select-wrap">
+                                <select id="filterTransaction" class="cyber-input cyber-select">
+                                    <option value="">Toutes les transactions</option>
+                                    <option value="vente">Vente</option>
+                                    <option value="location">Location</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="filter-field-box">
+                            <label for="filterCategory" class="cyber-label">TYPE DE BIEN</label>
+                            <div class="select-wrap">
+                                <select id="filterCategory" class="cyber-input cyber-select">
+                                    <option value="">Toutes les catégories</option>
+                                    <option value="villa">Villa avec piscine</option>
+                                    <option value="appartement">Appartement de standing</option>
+                                    <option value="immeuble">Immeuble de rapport</option>
+                                    <option value="terrain_constructible">Terrain constructible</option>
+                                    <option value="terrain_agricole">Terrain agricole</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="filter-field-box">
+                            <label for="filterPriceMax" class="cyber-label">BUDGET MAX (€)</label>
+                            <input type="number" id="filterPriceMax" class="cyber-input" placeholder="Ex: 850000" min="0" step="1000">
+                        </div>
+
+                        <div class="filter-field-box">
+                            <label for="filterSurfaceMin" class="cyber-label">SURFACE MIN (m²)</label>
+                            <input type="number" id="filterSurfaceMin" class="cyber-input" placeholder="Ex: 120" min="0" step="5">
+                        </div>
+                    </form>
+
+                    <div class="filter-summary-bar">
+                        <div class="result-counter-wrapper">
+                            <span class="pulse-indicator"></span>
+                            <span id="resultCounterLabel" class="result-text">Affichage de tous les biens disponibles</span>
+                        </div>
+                        <div class="sort-field-group">
+                            <label for="sortBy" class="cyber-label inline-label">TRIER PAR</label>
+                            <select id="sortBy" class="cyber-input cyber-select sort-select">
+                                <option value="default">Pertinence</option>
+                                <option value="price_asc">Prix croissant</option>
+                                <option value="price_desc">Prix décroissant</option>
+                                <option value="surface_desc">Surface décroissante</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="propertiesGrid" class="grid-properties-cards" aria-live="polite">
+                    <!-- Cartes injectées dynamiquement par createPropertyCard -->
+                </div>
+
+                <div id="emptyStateCard" class="empty-state-card glass-card" style="display:none;">
+                    <div class="empty-state-glow"></div>
+                    <svg class="empty-icon" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
+                    <h3 class="empty-title">AUCUN BIEN NE CORRESPOND À VOTRE SÉLECTION</h3>
+                    <p class="empty-desc">Ajustez vos filtres de transaction, de surface ou de budget pour visualiser les autres opportunités du portefeuille Les Beaux Séjours.</p>
+                    <button type="button" id="btnResetEmpty" class="btn-cyber-primary">RÉINITIALISER LES CRITÈRES</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="appFooter"></div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script src="scripts/auth.js"></script>
+    <script src="scripts/data.js"></script>
+    <script src="scripts/properties.js"></script>
+    <script src="scripts/forms.js"></script>
+    <script src="scripts/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            if (typeof renderHeader === 'function') renderHeader();
+            if (typeof renderFooter === 'function') renderFooter();
+
+            const filterTransaction = document.getElementById('filterTransaction');
+            const filterCategory = document.getElementById('filterCategory');
+            const filterPriceMax = document.getElementById('filterPriceMax');
+            const filterSurfaceMin = document.getElementById('filterSurfaceMin');
+            const sortBy = document.getElementById('sortBy');
+            const btnReset = document.getElementById('btnResetFilters');
+            const btnResetEmpty = document.getElementById('btnResetEmpty');
+            const propertiesGrid = document.getElementById('propertiesGrid');
+            const emptyState = document.getElementById('emptyStateCard');
+            const counterLabel = document.getElementById('resultCounterLabel');
+
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.has('type')) filterTransaction.value = urlParams.get('type');
+            if (urlParams.has('category')) filterCategory.value = urlParams.get('category');
+            if (urlParams.has('priceMax')) filterPriceMax.value = urlParams.get('priceMax');
+            if (urlParams.has('surfaceMin')) filterSurfaceMin.value = urlParams.get('surfaceMin');
+
+            function updateCatalogue() {
+                const all = (typeof getAllProperties === 'function') ? getAllProperties() : [];
+                const filters = {
+                    type: filterTransaction.value,
+                    category: filterCategory.value,
+                    priceMax: filterPriceMax.value ? Number(filterPriceMax.value) : null,
+                    surfaceMin: filterSurfaceMin.value ? Number(filterSurfaceMin.value) : null
+                };
+
+                let results = (typeof filterProperties === 'function') ? filterProperties(all, filters) : all;
+
+                const sortVal = sortBy.value;
+                if (sortVal === 'price_asc') {
+                    results.sort((a, b) => Number(a.price) - Number(b.price));
+                } else if (sortVal === 'price_desc') {
+                    results.sort((a, b) => Number(b.price) - Number(a.price));
+                } else if (sortVal === 'surface_desc') {
+                    results.sort((a, b) => Number(b.surface || 0) - Number(a.surface || 0));
+                }
+
+                propertiesGrid.innerHTML = '';
+                if (results.length === 0) {
+                    emptyState.style.display = 'block';
+                    counterLabel.textContent = '0 bien trouvé pour cette recherche';
+                } else {
+                    emptyState.style.display = 'none';
+                    counterLabel.textContent = results.length + (results.length > 1 ? ' biens disponibles' : ' bien disponible');
+                    results.forEach(prop => {
+                        if (typeof createPropertyCard === 'function') {
+                            propertiesGrid.appendChild(createPropertyCard(prop));
+                        }
+                    });
+                }
+            }
+
+            filterTransaction.addEventListener('change', updateCatalogue);
+            filterCategory.addEventListener('change', updateCatalogue);
+            filterPriceMax.addEventListener('input', updateCatalogue);
+            filterSurfaceMin.addEventListener('input', updateCatalogue);
+            sortBy.addEventListener('change', updateCatalogue);
+
+            function resetAll() {
+                filterTransaction.value = '';
+                filterCategory.value = '';
+                filterPriceMax.value = '';
+                filterSurfaceMin.value = '';
+                sortBy.value = 'default';
+                updateCatalogue();
+            }
+
+            btnReset.addEventListener('click', resetAll);
+            btnResetEmpty.addEventListener('click', resetAll);
+
+            updateCatalogue();
+        });
+    </script>
+</body>
+</html>
