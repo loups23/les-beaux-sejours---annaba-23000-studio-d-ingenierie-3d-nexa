@@ -2,166 +2,199 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Connexion Sécurisée & Compte | Les Beaux Séjours</title>
-  <meta name="description" content="Espace de connexion et gestion des données clients de l'agence Les Beaux Séjours.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;900&family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Connexion et espace client | Les Beaux Séjours</title>
+  <meta name="description" content="Accédez à l’espace client de démonstration de l’agence Les Beaux Séjours.">
   <link rel="stylesheet" href="styles/style.css">
   <style>
-    .auth-wrapper { max-width: 900px; margin: 3rem auto; padding: 0 1.5rem; }
-    .auth-box { background: rgba(13,13,26,0.9); border: 1px solid rgba(0,255,245,0.3); border-radius: 16px; padding: clamp(1.5rem, 4vw, 2.5rem); backdrop-filter: blur(16px); box-shadow: 0 10px 40px rgba(0,0,0,0.5); }
-    .auth-title { font-family: 'Orbitron', sans-serif; color: #00fff5; font-size: 1.8rem; margin-top: 0; text-align: center; }
-    .auth-desc { text-align: center; color: #a4b3cf; margin-bottom: 2rem; line-height: 1.6; }
-    .auth-cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-top: 1.5rem; }
-    .option-card { border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 1.5rem; background: rgba(5,5,10,0.6); display: flex; flex-direction: column; justify-content: space-between; }
-    .option-card h3 { font-family: 'Rajdhani', sans-serif; font-size: 1.3rem; margin: 0 0 0.5rem 0; color: #fff; }
-    .option-card p { font-size: 0.9rem; color: #8a94b8; line-height: 1.5; margin-bottom: 1.5rem; }
-    .google-btn { display: flex; align-items: center; justify-content: center; gap: 0.75rem; width: 100%; padding: 0.75rem 1rem; background: #ffffff; color: #1f1f1f; border-radius: 8px; font-weight: 600; font-size: 0.95rem; border: none; cursor: pointer; transition: 0.2s; text-decoration: none; }
-    .google-btn:hover { background: #f0f0f0; box-shadow: 0 0 12px rgba(255,255,255,0.3); }
-    .google-icon { width: 20px; height: 20px; }
-    .admin-fast-btn { background: rgba(255,0,255,0.15); border: 1px solid #ff00ff; color: #ff00ff; padding: 0.75rem 1rem; border-radius: 8px; font-weight: 600; cursor: pointer; width: 100%; transition: 0.2s; }
-    .admin-fast-btn:hover { background: #ff00ff; color: #000; box-shadow: 0 0 14px #ff00ff; }
-    .profile-section { margin-top: 2rem; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 2rem; }
-    .profile-info-grid { display: grid; grid-template-columns: auto 1fr; gap: 0.75rem 1.5rem; margin-bottom: 2rem; }
-    .profile-info-grid dt { color: #8a94b8; font-weight: 500; }
-    .profile-info-grid dd { color: #fff; font-weight: 600; margin: 0; }
-    .danger-zone { border: 1px solid rgba(255, 78, 78, 0.4); border-radius: 10px; padding: 1.25rem; background: rgba(255, 78, 78, 0.05); margin-top: 2rem; }
-    .danger-zone h4 { color: #ff4e4e; margin: 0 0 0.5rem 0; font-size: 1.1rem; }
-    .danger-zone p { font-size: 0.85rem; color: #ffb9c3; margin-bottom: 1rem; }
+    .account-page { box-sizing: border-box; width: min(100% - 2rem, 1080px); margin: 0 auto; padding: clamp(3rem, 7vw, 6rem) 0; flex: 1; }
+    .account-page *, .account-page *::before, .account-page *::after { box-sizing: border-box; }
+    .account-intro { max-width: 720px; margin: 0 auto 2.5rem; text-align: center; }
+    .account-eyebrow { color: #70fff9; font-size: .76rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+    .account-intro h1 { margin: .8rem 0 1rem; color: #f5f7ff; font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1.1; }
+    .account-intro p, .account-muted { color: #bec8dc; line-height: 1.7; }
+    .account-layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 1.25rem; align-items: start; }
+    .account-panel { min-width: 0; padding: clamp(1.4rem, 3vw, 2rem); border: 1px solid rgba(122, 255, 249, .22); border-radius: 16px; background: linear-gradient(145deg, rgba(21, 27, 42, .95), rgba(10, 12, 23, .96)); box-shadow: 0 18px 50px rgba(0, 0, 0, .22); }
+    .account-panel h2 { margin: 0 0 .75rem; color: #f5f7ff; font-size: 1.35rem; text-align: left; }
+    .account-panel h3 { margin: 1.5rem 0 .5rem; color: #f5f7ff; font-size: 1rem; }
+    .account-panel p { margin: .5rem 0 1rem; }
+    .account-panel a { color: #80fff9; }
+    .account-note { padding: .9rem 1rem; border-left: 3px solid #ffb86b; border-radius: 4px; background: rgba(255, 184, 107, .08); color: #f6dfc6; line-height: 1.6; }
+    .account-label { display: block; margin: 1.4rem 0 .5rem; color: #f5f7ff; font-weight: 600; }
+    .account-input { width: 100%; min-height: 48px; padding: .8rem 1rem; border: 1px solid #53667b; border-radius: 8px; background: #080d18; color: #fff; font: inherit; }
+    .account-input:focus-visible, .account-button:focus-visible, .account-panel a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+    .account-button { display: inline-flex; justify-content: center; align-items: center; min-height: 48px; padding: .75rem 1.1rem; border: 1px solid transparent; border-radius: 8px; background: #70fff9; color: #07131a; font: inherit; font-weight: 700; cursor: pointer; }
+    .account-button:hover { filter: brightness(.92); }
+    .account-button:disabled { opacity: .6; cursor: wait; }
+    .account-button--secondary { border-color: #61758b; background: transparent; color: #f5f7ff; }
+    .account-button--danger { border-color: #f493a1; background: transparent; color: #ffb9c3; }
+    .account-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.25rem; }
+    .account-status { min-height: 1.5em; margin-top: 1rem; color: #d9fefa; overflow-wrap: anywhere; }
+    .account-profile { margin: 1.25rem 0; padding: 1rem; border: 1px solid rgba(255, 255, 255, .12); border-radius: 10px; background: rgba(255, 255, 255, .03); }
+    .account-profile dt { margin-top: .75rem; color: #b7c5d7; font-size: .85rem; }
+    .account-profile dt:first-child { margin-top: 0; }
+    .account-profile dd { margin: .2rem 0 0; color: #fff; overflow-wrap: anywhere; }
+    .account-dialog { width: min(100% - 2rem, 520px); padding: 1.5rem; border: 1px solid #79909f; border-radius: 14px; background: #101724; color: #f5f7ff; }
+    .account-dialog::backdrop { background: rgba(0, 0, 0, .78); }
+    .account-dialog h2 { margin-top: 0; font-size: 1.3rem; }
+    .account-dialog p { line-height: 1.6; }
+    [hidden] { display: none !important; }
+    @media (max-width: 700px) { .account-layout { grid-template-columns: 1fr; } .account-actions .account-button { width: 100%; } }
+    @media (prefers-reduced-motion: reduce) { .account-page *, .account-page *::before, .account-page *::after { animation: none !important; transition: none !important; } }
   </style>
+  <script src="scripts/data.js" defer></script>
+  <script src="scripts/auth.js" defer></script>
+  <script src="scripts/app.js" defer></script>
 </head>
 <body>
-  <header></header>
-
-  <main class="auth-wrapper">
-    <div class="auth-box">
-      <div id="unauthenticatedView">
-        <h1 class="auth-title">Espace Connexion</h1>
-        <p class="auth-desc">Accédez à vos simulations d'achat, demandes de visites de villas ou au tableau de bord d'administration immobilière.</p>
-
-        <div class="auth-cards-grid">
-          <!-- Option 1: Visiteur Google -->
-          <div class="option-card">
-            <div>
-              <h3>Visiteur / Client Acheteur</h3>
-              <p>Authentification rapide pour planifier des visites et suivre vos demandes d'estimation en ligne.</p>
-            </div>
-            <form onsubmit="handleCustomGoogleLogin(event)">
-              <input type="email" id="clientCustomEmail" placeholder="Votre adresse e-mail" required class="input-neon" style="width:100%;box-sizing:border-box;margin-bottom:0.75rem;padding:0.6rem;background:#05050a;border:1px solid rgba(0,255,245,0.4);color:#fff;border-radius:6px;">
-              <button type="submit" class="google-btn">
-                <svg class="google-icon" viewBox="0 0 24 24">
-                  <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-                  <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-                  <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
-                  <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
-                </svg>
-                Connexion avec Google
-              </button>
-            </form>
+  <a href="#contenu">Aller au contenu</a>
+  <header id="header"></header>
+  <main id="contenu" class="account-page">
+    <div class="account-intro">
+      <span class="account-eyebrow">Les Beaux Séjours · Espace client</span>
+      <h1>Votre projet immobilier, à portée de main.</h1>
+      <p>Retrouvez votre profil de démonstration et les informations utiles pour gérer vos données.</p>
+    </div>
+    <div class="account-layout">
+      <section class="account-panel" aria-labelledby="account-title">
+        <div id="signed-out">
+          <span class="account-eyebrow">Démonstration MyTok</span>
+          <h2 id="account-title">Accéder à mon espace</h2>
+          <p class="account-muted">Testez le parcours de connexion avec une adresse de démonstration.</p>
+          <p class="account-note">Cette connexion est simulée : elle ne contacte pas Google et ne vérifie pas l’identité. N’utilisez pas de données personnelles réelles. Cet espace ne constitue pas un accès sécurisé.</p>
+          <form id="login-form">
+            <label class="account-label" for="login-email">Adresse e-mail de démonstration</label>
+            <input class="account-input" id="login-email" name="email" type="email" autocomplete="off" maxlength="254" placeholder="exemple@example.com" required>
+            <div class="account-actions"><button class="account-button" type="submit">Tester la connexion Google simulée</button></div>
+          </form>
+        </div>
+        <div id="signed-in" hidden>
+          <span class="account-eyebrow">Session de démonstration</span>
+          <h2>Votre profil</h2>
+          <p class="account-muted">Les informations affichées proviennent de la session locale de ce navigateur ; votre identité n’a pas été vérifiée.</p>
+          <dl class="account-profile">
+            <dt>Nom</dt><dd id="profile-name">Non renseigné</dd>
+            <dt>Adresse e-mail</dt><dd id="profile-email">Non renseignée</dd>
+          </dl>
+          <div class="account-actions">
+            <button class="account-button account-button--secondary" id="download-profile" type="button">Télécharger le profil affiché</button>
+            <button class="account-button account-button--secondary" id="sign-out" type="button">Se déconnecter</button>
           </div>
-
-          <!-- Option 2: Administrateur Officiel -->
-          <div class="option-card" style="border-color: rgba(255,0,255,0.4);">
-            <div>
-              <h3 style="color:#ff00ff;">Accès Direction & Admin</h3>
-              <p>Réservé à l'administrateur exclusif désigné : <code style="color:#00fff5;">contact.mytok.app@gmail.com</code> pour piloter les annonces et messages.</p>
-            </div>
-            <button type="button" class="admin-fast-btn" onclick="loginAsAdmin()">
-              Connexion Super-Admin
-            </button>
-          </div>
+          <h3>Supprimer le compte local</h3>
+          <p class="account-muted">Cette action demande la suppression de la session et du compte de démonstration local. L’effacement des réservations, messages ou données conservées ailleurs ne peut pas être vérifié depuis cette page.</p>
+          <button class="account-button account-button--danger" id="open-delete" type="button">Demander la suppression locale</button>
         </div>
-      </div>
-
-      <div id="authenticatedView" style="display:none;">
-        <h1 class="auth-title">Espace Personnel Connecté</h1>
-        <p class="auth-desc">Bienvenue sur votre espace sécurisé Les Beaux Séjours.</p>
-
-        <dl class="profile-info-grid">
-          <dt>Nom complet :</dt>
-          <dd id="userProfileName">-</dd>
-          <dt>Adresse e-mail :</dt>
-          <dd id="userProfileEmail">-</dd>
-          <dt>Rôle système :</dt>
-          <dd id="userProfileRole">-</dd>
-        </dl>
-
-        <div style="display:flex;gap:1rem;flex-wrap:wrap;">
-          <a href="catalogue.html" class="btn">Consulter le catalogue</a>
-          <a href="admin.html" id="adminDirectLink" class="btn secondary" style="display:none;">Accéder au Panneau Admin</a>
-          <button type="button" class="btn secondary" onclick="handleLogout()">Se déconnecter</button>
-        </div>
-
-        <div class="danger-zone">
-          <h4>Droit à l'oubli & Suppression du compte (LPD Suisse / RGPD)</h4>
-          <p>Conformément aux normes suisses et européennes de confidentialité, vous pouvez effacer instantanément vos données de profil et vos réservations de visite de cet appareil.</p>
-          <button type="button" class="btn" style="background:#ff4e4e;color:#fff;" onclick="handleAccountDeletion()">Supprimer définitivement mon compte et mes données</button>
-        </div>
-      </div>
+        <p id="account-status" class="account-status" role="status" aria-live="polite"></p>
+      </section>
+      <aside class="account-panel" aria-labelledby="help-title">
+        <span class="account-eyebrow">À votre écoute</span>
+        <h2 id="help-title">Vos visites et vos données</h2>
+        <h3>Demandes de visite</h3>
+        <p class="account-muted">L’historique personnel des demandes de visite n’est pas disponible dans cette démonstration. Pour faire le point sur une demande, contactez l’agence.</p>
+        <h3>Export et effacement</h3>
+        <p class="account-muted">Le téléchargement proposé contient uniquement le nom et l’adresse affichés sur cette page, et non l’ensemble des données éventuelles. Pour exercer vos droits ou demander un export complet, contactez l’agence.</p>
+        <div class="account-actions"><a class="account-button account-button--secondary" href="contact.html">Contacter l’agence</a></div>
+        <p><a href="mentions-legales.html">Confidentialité et mentions légales</a></p>
+      </aside>
     </div>
   </main>
-
-  <footer></footer>
-  <div id="toast" class="toast"></div>
-
-  <script src="scripts/data.js"></script>
-  <script src="scripts/auth.js"></script>
-  <script src="scripts/app.js"></script>
+  <footer id="footer"></footer>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <dialog id="delete-dialog" class="account-dialog" aria-labelledby="delete-title" aria-describedby="delete-description">
+    <h2 id="delete-title">Supprimer le compte local ?</h2>
+    <p id="delete-description">La suppression sera demandée immédiatement pour le compte de démonstration sur ce navigateur. Elle ne prouve pas l’effacement des demandes ou d’autres données éventuellement conservées ailleurs.</p>
+    <div class="account-actions">
+      <button class="account-button account-button--secondary" id="cancel-delete" type="button">Annuler</button>
+      <button class="account-button account-button--danger" id="confirm-delete" type="button">Confirmer la suppression locale</button>
+    </div>
+  </dialog>
+  <noscript>JavaScript est nécessaire pour utiliser la session de démonstration. Vous pouvez toujours <a href="contact.html">contacter l’agence</a>.</noscript>
   <script>
-    function checkUserState() {
-      const user = getCurrentUser();
-      const unauth = document.getElementById('unauthenticatedView');
-      const auth = document.getElementById('authenticatedView');
-      const adminLink = document.getElementById('adminDirectLink');
-
-      if (user) {
-        unauth.style.display = 'none';
-        auth.style.display = 'block';
-        document.getElementById('userProfileName').textContent = user.name || 'Visiteur';
-        document.getElementById('userProfileEmail').textContent = user.email || '';
-        document.getElementById('userProfileRole').textContent = user.isAdmin ? 'Super Administrateur' : 'Client Visiteur';
-        if (adminLink) adminLink.style.display = user.isAdmin ? 'inline-block' : 'none';
-      } else {
-        unauth.style.display = 'block';
-        auth.style.display = 'none';
-      }
-    }
-
-    function handleCustomGoogleLogin(e) {
-      e.preventDefault();
-      const email = document.getElementById('clientCustomEmail').value.trim();
-      if (!email) return;
-      signInWithGoogleSimulated(email);
-      checkUserState();
-      renderHeader();
-    }
-
-    function loginAsAdmin() {
-      signInWithGoogleSimulated('contact.mytok.app@gmail.com');
-      checkUserState();
-      renderHeader();
-      setTimeout(() => {
-        window.location.href = 'admin.html';
-      }, 600);
-    }
-
-    function handleLogout() {
-      signOutUser();
-      checkUserState();
-      renderHeader();
-    }
-
-    function handleAccountDeletion() {
-      if (deleteUserAccount()) {
-        checkUserState();
-        renderHeader();
-      }
-    }
-
     document.addEventListener('DOMContentLoaded', () => {
-      checkUserState();
+      const signedOut = document.getElementById('signed-out');
+      const signedIn = document.getElementById('signed-in');
+      const status = document.getElementById('account-status');
+      const loginForm = document.getElementById('login-form');
+      const emailInput = document.getElementById('login-email');
+      const dialog = document.getElementById('delete-dialog');
+      let currentUser = null;
+
+      function message(text) { status.textContent = text; }
+      function displayValue(value, fallback) { return typeof value === 'string' && value.trim() ? value : fallback; }
+      async function refreshAccount() {
+        currentUser = await getCurrentUser();
+        signedIn.hidden = !currentUser;
+        signedOut.hidden = !!currentUser;
+        document.getElementById('profile-name').textContent = currentUser ? displayValue(currentUser.name, 'Non renseigné') : 'Non renseigné';
+        document.getElementById('profile-email').textContent = currentUser ? displayValue(currentUser.email, 'Non renseignée') : 'Non renseignée';
+      }
+      async function runAction(button, action) {
+        button.disabled = true;
+        message('');
+        try { await action(); }
+        catch (error) { message('Cette opération n’a pas pu être effectuée. Réessayez ou contactez l’agence.'); }
+        finally { button.disabled = false; }
+      }
+      try { renderHeader(); } catch (error) { message('L’en-tête n’a pas pu être chargé.'); }
+      try { renderFooter(); } catch (error) { message('Le pied de page n’a pas pu être chargé.'); }
+      refreshAccount().catch(() => message('La session n’a pas pu être chargée.'));
+
+      loginForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        if (!loginForm.reportValidity()) return;
+        const email = emailInput.value.trim();
+        if (email.toLowerCase() === 'contact.mytok.app@gmail.com') {
+          message('Le compte administrateur ne peut pas être sécurisé par une connexion simulée. Une authentification serveur est nécessaire.');
+          return;
+        }
+        runAction(loginForm.querySelector('button[type="submit"]'), async () => {
+          await signInWithGoogleSimulated(email);
+          await refreshAccount();
+          if (currentUser) { emailInput.value = ''; message('Session de démonstration ouverte. Aucune identité n’a été vérifiée.'); }
+          else message('Aucune session n’a été ouverte.');
+        });
+      });
+      document.getElementById('sign-out').addEventListener('click', (event) => {
+        runAction(event.currentTarget, async () => {
+          await signOutUser();
+          await refreshAccount();
+          message(currentUser ? 'La session est toujours active.' : 'Session de démonstration fermée.');
+        });
+      });
+      document.getElementById('download-profile').addEventListener('click', (event) => {
+        runAction(event.currentTarget, async () => {
+          await refreshAccount();
+          if (!currentUser) { message('Aucune session active à exporter.'); return; }
+          const profile = {
+            nom: typeof currentUser.name === 'string' ? currentUser.name : null,
+            email: typeof currentUser.email === 'string' ? currentUser.email : null
+          };
+          const blob = new Blob([JSON.stringify(profile, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = 'profil-les-beaux-sejours.json';
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          message('Téléchargement du profil affiché demandé. Cet export n’est pas un export complet des données.');
+        });
+      });
+      document.getElementById('open-delete').addEventListener('click', () => {
+        if (typeof dialog.showModal === 'function') dialog.showModal();
+        else message('La confirmation n’est pas disponible dans ce navigateur. Contactez l’agence pour demander la suppression.');
+      });
+      document.getElementById('cancel-delete').addEventListener('click', () => dialog.close());
+      document.getElementById('confirm-delete').addEventListener('click', (event) => {
+        runAction(event.currentTarget, async () => {
+          await deleteUserAccount();
+          await refreshAccount();
+          dialog.close();
+          message(currentUser ? 'La session est toujours active ; la suppression n’a pas pu être confirmée.' : 'Session absente. L’effacement des autres données n’a pas été vérifié.');
+        });
+      });
     });
   </script>
 </body>

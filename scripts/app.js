@@ -80,7 +80,7 @@ function renderHeader() {
     }
 
     headerEl.innerHTML = `
-        <div class="header-container" style="width:100%;max-width:1200px;margin:auto;display:flex;align-items:center;justify-content:space-between;padding:0.75rem var(--gap, 1rem);box-sizing:border-box;">
+        <div class="header-container" style="width:100%;max-width:1200px;margin:auto;display:flex;align-items:center;justify-content:space-between;padding:0.75rem var(--gap, 1rem);">
             <a href="index.html" class="logo" style="text-decoration:none;">
                 <span style="color:var(--accent-cyan);text-shadow:0 0 8px var(--accent-cyan);font-family:'Orbitron',sans-serif;font-weight:700;">LES BEAUX SÉJOURS</span>
             </a>
@@ -88,37 +88,25 @@ function renderHeader() {
                 ${linksHtml}
                 ${authButtonHtml}
             </nav>
-            <div class="burger" id="siteBurgerBtn" role="button" aria-label="Ouvrir le menu" aria-expanded="false">
+            <div class="burger" tabindex="0" role="button" aria-label="Menu de navigation" aria-expanded="false">
                 <span></span><span></span><span></span>
             </div>
         </div>
         <div class="mobile-nav" id="mobileNav" style="display:none;">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;border-bottom:1px solid rgba(0,255,245,0.2);padding-bottom:0.5rem;">
-                <span style="font-family:'Orbitron',sans-serif;color:var(--accent-cyan);font-size:1.1rem;">MENU</span>
-                <button id="closeMobileNavBtn" style="background:none;border:none;color:#ff00ff;font-size:1.5rem;cursor:pointer;">✕</button>
-            </div>
             ${linksHtml}
-            <div style="padding:1rem 0;border-top:1px solid var(--glass-border);margin-top:0.5rem;">
+            <div style="padding:0.5rem 0;border-top:1px solid var(--glass-border);margin-top:0.5rem;">
                 ${authButtonHtml}
             </div>
         </div>
     `;
 
-    const burger = headerEl.querySelector('#siteBurgerBtn');
+    const burger = headerEl.querySelector('.burger');
     const mobileNav = headerEl.querySelector('#mobileNav');
-    const closeBtn = headerEl.querySelector('#closeMobileNavBtn');
-
     if (burger && mobileNav) {
         burger.onclick = () => {
             const isOpen = mobileNav.style.display === 'flex';
             mobileNav.style.display = isOpen ? 'none' : 'flex';
             burger.setAttribute('aria-expanded', !isOpen);
-        };
-    }
-    if (closeBtn && mobileNav) {
-        closeBtn.onclick = () => {
-            mobileNav.style.display = 'none';
-            if (burger) burger.setAttribute('aria-expanded', 'false');
         };
     }
 
@@ -129,7 +117,7 @@ function renderHeader() {
             showToast('Déconnexion effectuée avec succès.', 'info');
             setTimeout(() => {
                 window.location.reload();
-            }, 400);
+            }, 500);
         };
     }
 }
@@ -139,7 +127,7 @@ function renderFooter() {
     if (!footerEl) return;
 
     footerEl.innerHTML = `
-        <div style="max-width:1200px;margin:auto;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2rem;text-align:left;margin-bottom:2rem;box-sizing:border-box;padding:0 1rem;">
+        <div style="max-width:1200px;margin:auto;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2rem;text-align:left;margin-bottom:2rem;">
             <div style="flex:1;min-width:240px;">
                 <div style="font-family:'Orbitron',sans-serif;font-size:1.1rem;color:var(--accent-cyan);margin-bottom:0.75rem;">LES BEAUX SÉJOURS</div>
                 <p style="font-size:0.85rem;color:var(--text-secondary);line-height:1.5;">Excellence immobilière, acquisitions sécurisées, propriétés d'exception, terroirs agricoles et foncier constructible dans le Sud-Ouest.</p>
@@ -158,7 +146,7 @@ function renderFooter() {
                 <h4 style="font-family:'Orbitron',sans-serif;font-size:0.95rem;color:var(--text-primary);margin-bottom:0.75rem;">Conformité & Légal</h4>
                 <ul style="list-style:none;padding:0;margin:0;font-size:0.85rem;line-height:2;">
                     <li><a href="mentions-legales.html">Mentions Légales</a></li>
-                    <li><a href="mentions-legales.html#donnees">Protection des Données (RGPD/LPD)</a></li>
+                    <li><a href="mentions-legales.html#rgpd">Protection des Données (RGPD/LPD)</a></li>
                     <li><a href="connexion.html">Espace Client & RGPD</a></li>
                     <li><a href="admin.html">Console Sécurisée</a></li>
                 </ul>
@@ -170,7 +158,7 @@ function renderFooter() {
                 <p style="font-size:0.85rem;color:var(--text-secondary);margin:0.2rem 0;">12 Boulevard des Horizons, 64200 Biarritz</p>
             </div>
         </div>
-        <div style="border-top:1px solid var(--glass-border);padding-top:1.5rem;font-size:0.8rem;color:var(--text-secondary);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;max-width:1200px;margin:auto;box-sizing:border-box;padding:1.5rem 1rem 0;">
+        <div style="border-top:1px solid var(--glass-border);padding-top:1.5rem;font-size:0.8rem;color:var(--text-secondary);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;max-width:1200px;margin:auto;">
             <div>&copy; 2026 Agence Immobilière Les Beaux Séjours. Tous droits réservés.</div>
             <div style="margin-top:0.5rem;">Propulsé par <span style="color:var(--accent-cyan);font-weight:700;">MyTok</span> · Cyber Engine NEXA</div>
         </div>
@@ -180,6 +168,20 @@ function renderFooter() {
 function initApp() {
     renderHeader();
     renderFooter();
+
+    const anchors = document.querySelectorAll('a[href^="#"]');
+    anchors.forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            const targetId = this.getAttribute('href').substring(1);
+            const targetElement = document.getElementById(targetId);
+            if (targetElement) {
+                e.preventDefault();
+                targetElement.scrollIntoView({ behavior: 'smooth' });
+                const mobileNav = document.getElementById('mobileNav');
+                if (mobileNav) mobileNav.style.display = 'none';
+            }
+        });
+    });
 }
 
 window.MyTokApp = {

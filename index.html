@@ -181,14 +181,6 @@ footer a{
     color:var(--accent-cyan);
     text-decoration:none;
 }
-
-/* Sidebar */
-.sidebar{position:fixed;top:0;left:0;height:100vh;width:200px;background:var(--bg-darker);padding-top:4rem;overflow:auto;}
-.sidebar a{display:block;padding:0.8rem 1rem;color:var(--text-secondary);text-decoration:none;}
-.sidebar a.active{color:var(--accent-cyan);font-weight:600;}
-
-/* Language selector */
-.lang-select{margin-left:auto;}
 .toast{
     position:fixed;
     bottom:var(--gap);
@@ -258,19 +250,10 @@ footer a{
         <a href="#contact" class="nav-link">Contact</a>
         <a href="#connexion" class="nav-link">Connexion</a>
     </nav>
-    <div class="burger" role="button" tabindex="0" aria-label="Menu" aria-expanded="false">
+    <div class="burger" tabindex="0" aria-label="Menu">
         <span></span><span></span><span></span>
     </div>
 </header>
-    <aside class="sidebar">
-        <nav>
-            <a href="#home" class="nav-link active">Accueil</a>
-            <a href="#catalogue" class="nav-link">Catalogue</a>
-            <a href="#services" class="nav-link">Services</a>
-            <a href="#contact" class="nav-link">Contact</a>
-            <a href="#connexion" class="nav-link">Connexion</a>
-        </nav>
-    </aside>
 <div class="mobile-nav" id="mobileNav">
     <a href="#home" class="nav-link">Accueil</a>
     <a href="#catalogue" class="nav-link">Catalogue</a>
