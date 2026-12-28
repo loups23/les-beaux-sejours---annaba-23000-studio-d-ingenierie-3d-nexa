@@ -1,642 +1,1445 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8">
-<title>Agence Immobilière Les Beaux Séjours</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="preconnect" href="https://fonts.gstatic.com">
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Inter:wght@400;500&family=Rajdhani:wght@500&display=swap" rel="stylesheet">
-<style>
-:root{
-    --bg-dark:#05050a;
-    --bg-darker:#0b0b16;
-    --glass:#0d0d1a;
-    --glass-border:rgba(0,255,245,0.22);
-    --accent-cyan:#00fff5;
-    --accent-magenta:#ff00ff;
-    --accent-violet:#9d00ff;
-    --text-primary:#f0f4ff;
-    --text-secondary:#8a94b8;
-    --success:#00ff88;
-    --radius:8px;
-    --gap:1rem;
-    --transition:0.3s ease;
-}
-html{
-    scroll-behavior:smooth;
-    background:var(--bg-dark);
-    color:var(--text-primary);
-    font-family:"Inter",sans-serif;
-}
-body{
-    margin:0;
-    min-height:100vh;
-    display:flex;
-    flex-direction:column;
-}
-header{
-    position:sticky;
-    top:0;
-    left:0;
-    right:0;
-    z-index:1000;
-    background:rgba(5,5,10,0.95);
-    backdrop-filter:blur(12px);
-    padding:env(safe-area-inset-top) 0 0 0;
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    padding:0 var(--gap);
-    border-bottom:1px solid var(--glass-border);
-}
-header .logo{
-    font-family:"Orbitron",sans-serif;
-    font-size:1.4rem;
-    color:var(--accent-cyan);
-    text-shadow:0 0 6px var(--accent-cyan);
-}
-nav{
-    display:flex;
-    gap:var(--gap);
-}
-nav a{
-    color:var(--text-secondary);
-    text-decoration:none;
-    font-weight:500;
-    position:relative;
-}
-nav a.active::after{
-    content:"";
-    position:absolute;
-    bottom:-4px;
-    left:0;
-    right:0;
-    height:2px;
-    background:var(--accent-cyan);
-}
-nav a:hover{
-    color:var(--accent-cyan);
-}
-button{
-    cursor:pointer;
-    border:none;
-    outline:none;
-    font-family:"Inter",sans-serif;
-    font-weight:500;
-}
-.btn{
-    background:var(--accent-cyan);
-    color:#000;
-    padding:0.6rem 1.2rem;
-    border-radius:var(--radius);
-    box-shadow:0 0 8px var(--accent-cyan);
-    transition:var(--transition);
-}
-.btn:hover{
-    box-shadow:0 0 12px var(--accent-cyan);
-}
-.btn:active{
-    transform:scale(0.98);
-}
-.btn.secondary{
-    background:var(--accent-magenta);
-}
-section{
-    padding:4rem var(--gap);
-    max-width:1200px;
-    margin:auto;
-}
-h2{
-    font-family:"Orbitron",sans-serif;
-    font-size:2rem;
-    margin-bottom:1rem;
-    color:var(--accent-cyan);
-    text-align:center;
-}
-p{
-    line-height:1.6;
-    max-width:800px;
-    margin:auto;
-}
-.grid{
-    display:grid;
-    gap:var(--gap);
-}
-.grid-3{
-    grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
-}
-.card{
-    background:var(--glass);
-    border:1px solid var(--glass-border);
-    border-radius:var(--radius);
-    overflow:hidden;
-    display:flex;
-    flex-direction:column;
-    transition:var(--transition);
-}
-.card:hover{
-    transform:translateY(-4px);
-    box-shadow:0 4px 12px rgba(0,0,0,0.4);
-}
-.card img{
-    width:100%;
-    height:180px;
-    object-fit:cover;
-}
-.card .content{
-    padding:1rem;
-    flex:1;
-    display:flex;
-    flex-direction:column;
-}
-.card .content h3{
-    margin:0;
-    font-size:1.2rem;
-    color:var(--accent-magenta);
-}
-.card .content .price{
-    margin-top:auto;
-    font-weight:600;
-    color:var(--accent-cyan);
-}
-.badge{
-    position:absolute;
-    top:8px;
-    left:8px;
-    background:var(--accent-violet);
-    color:#000;
-    padding:0.2rem 0.6rem;
-    border-radius:var(--radius);
-    font-size:0.8rem;
-    font-weight:600;
-}
-footer{
-    background:var(--bg-darker);
-    padding:2rem var(--gap);
-    text-align:center;
-    font-size:0.9rem;
-    color:var(--text-secondary);
-}
-footer a{
-    color:var(--accent-cyan);
-    text-decoration:none;
-}
-.toast{
-    position:fixed;
-    bottom:var(--gap);
-    right:var(--gap);
-    background:#222;
-    color:#fff;
-    padding:0.8rem 1.2rem;
-    border-radius:var(--radius);
-    opacity:0;
-    transition:opacity 0.4s;
-    pointer-events:none;
-}
-.toast.show{
-    opacity:1;
-}
-@media (prefers-reduced-motion:reduce){
-    *, *::before, *::after{
-        animation-duration:0s !important;
-        transition-duration:0s !important;
-    }
-}
-@media (max-width:768px){
-    nav{
-        display:none;
-    }
-    .burger{
-        display:block;
-        cursor:pointer;
-    }
-}
-.burger{
-    display:none;
-    flex-direction:column;
-    gap:4px;
-}
-.burger span{
-    width:24px;
-    height:3px;
-    background:var(--text-secondary);
-}
-.mobile-nav{
-    display:none;
-    flex-direction:column;
-    background:rgba(5,5,10,0.95);
-    position:absolute;
-    top:100%;
-    left:0;
-    right:0;
-    padding:1rem var(--gap);
-}
-.mobile-nav a{
-    padding:0.5rem 0;
-    color:var(--text-secondary);
-}
-.mobile-nav a.active{
-    color:var(--accent-cyan);
-}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agence Immobilière Les Beaux Séjours - Prestige & Immobilier de Caractère</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #f8fafc;
+            --surface-color: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --accent-blue: #0284c7;
+            --accent-blue-hover: #0369a1;
+            --accent-green: #16a34a;
+            --border-color: #e2e8f0;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -1px rgba(0,0,0,0.03);
+            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.05), 0 4px 6px -2px rgba(0,0,0,0.02);
+            --radius: 12px;
+            --safe-top: env(safe-area-inset-top, 0px);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            line-height: 1.6;
+            padding-top: calc(70px + var(--safe-top));
+            -webkit-font-smoothing: antialiased;
+            max-width: 480px;
+            margin: 0 auto;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            min-height: 100vh;
+        }
+
+        h1, h2, h3, .brand-title {
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: -0.5px;
+        }
+
+        /* HEADER */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: calc(70px + var(--safe-top));
+            padding-top: var(--safe-top);
+            background: var(--surface-color);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-left: 2rem;
+            padding-right: 2rem;
+            z-index: 1000;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+            color: var(--text-primary);
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--accent-blue);
+            color: white;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .brand-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        nav.desktop-nav {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        nav.desktop-nav a {
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: color 0.2s;
+        }
+
+        nav.desktop-nav a:hover, nav.desktop-nav a.active {
+            color: var(--accent-blue);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        select.currency-select {
+            padding: 0.5rem;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            background: white;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            cursor: pointer;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.6rem 1.25rem;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            border: none;
+            transition: background 0.2s, transform 0.1s;
+            text-decoration: none;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background-color: var(--accent-blue);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--accent-blue-hover);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .btn-outline:hover {
+            background-color: var(--bg-color);
+        }
+
+        /* HERO SECTION */
+        .hero {
+            position: relative;
+            height: 85vh;
+            min-height: 600px;
+            background: linear-gradient(rgba(15, 23, 42, 0.5), rgba(15, 23, 42, 0.7)), url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1600&q=80') center/cover no-repeat;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+            padding: 0 1rem;
+        }
+
+        .hero-content {
+            max-width: 800px;
+            z-index: 2;
+        }
+
+        .hero h1 {
+            font-size: clamp(2rem, 4vw, 3.5rem);
+            margin-bottom: 1rem;
+            font-weight: 800;
+        }
+
+        .hero p {
+            font-size: clamp(1rem, 2vw, 1.25rem);
+            margin-bottom: 2rem;
+            color: #cbd5e1;
+        }
+
+        /* SEARCH BAR */
+        .search-card {
+            background: var(--surface-color);
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-lg);
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)) auto;
+            gap: 1rem;
+            max-width: 1000px;
+            margin: -4rem auto 0 auto;
+            position: relative;
+            z-index: 10;
+            width: 90%;
+        }
+
+        .search-group {
+            display: flex;
+            flex-direction: column;
+            text-align: left;
+        }
+
+        .search-group label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 0.3rem;
+            text-transform: uppercase;
+        }
+
+        .search-group select, .search-group input {
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+        }
+
+        .search-group select:focus, .search-group input:focus {
+            border-color: var(--accent-blue);
+        }
+
+        /* MAIN CONTAINER */
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 4rem 2rem;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 2.5rem;
+        }
+
+        .section-title h2 {
+            font-size: 2rem;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .section-title p {
+            color: var(--text-secondary);
+        }
+
+        /* PROPERTIES GRID */
+        .properties-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 2rem;
+        }
+
+        .property-card {
+            background: var(--surface-color);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .property-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .property-image-wrapper {
+            position: relative;
+            height: 240px;
+            overflow: hidden;
+        }
+
+        .property-image-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s;
+        }
+
+        .property-card:hover .property-image-wrapper img {
+            transform: scale(1.05);
+        }
+
+        .property-badge {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(4px);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .property-content {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .property-price {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent-blue);
+            font-family: 'Orbitron', sans-serif;
+            margin-bottom: 0.5rem;
+        }
+
+        .property-title {
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .property-location {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .property-features {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        .property-features span {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .property-footer {
+            margin-top: auto;
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        /* MODAL SYSTEM */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-container {
+            background: var(--surface-color);
+            width: 100%;
+            max-width: 600px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            transform: translateY(20px);
+            transition: transform 0.2s;
+        }
+
+        .modal-overlay.active .modal-container {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            font-size: 1.25rem;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+            overflow-y: auto;
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            outline: none;
+        }
+
+        .form-group input:focus, .form-group textarea:focus {
+            border-color: var(--accent-blue);
+        }
+
+        .error-msg {
+            color: #dc2626;
+            font-size: 0.8rem;
+            margin-top: 0.25rem;
+            display: none;
+        }
+
+        .success-msg {
+            background: #dcfce7;
+            color: #166534;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: none;
+            font-size: 0.9rem;
+        }
+
+        /* DASHBOARD / ACCOUNT */
+        .dashboard-layout {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 2rem;
+        }
+
+        .dashboard-sidebar {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            height: fit-content;
+        }
+
+        .dashboard-menu {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .dashboard-menu button {
+            width: 100%;
+            text-align: left;
+            padding: 0.75rem 1rem;
+            background: none;
+            border: none;
+            border-radius: 6px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .dashboard-menu button:hover, .dashboard-menu button.active {
+            background: var(--bg-color);
+            color: var(--accent-blue);
+        }
+
+        .dashboard-content {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 2rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        th, td {
+            padding: 0.75rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.9rem;
+        }
+
+        th {
+            font-weight: 600;
+            color: var(--text-secondary);
+            background: var(--bg-color);
+        }
+
+        /* FOOTER */
+        footer {
+            background: #0f172a;
+            color: #94a3b8;
+            padding: 4rem 2rem 2rem 2rem;
+            margin-top: 6rem;
+        }
+
+        .footer-grid {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 3rem;
+            margin-bottom: 3rem;
+        }
+
+        .footer-col h4 {
+            color: white;
+            font-family: 'Orbitron', sans-serif;
+            margin-bottom: 1.25rem;
+            font-size: 1.1rem;
+        }
+
+        .footer-col p, .footer-col a {
+            font-size: 0.9rem;
+            color: #94a3b8;
+            text-decoration: none;
+            display: block;
+            margin-bottom: 0.75rem;
+            transition: color 0.2s;
+        }
+
+        .footer-col a:hover {
+            color: white;
+        }
+
+        .social-icons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .social-icons a {
+            width: 36px;
+            height: 36px;
+            background: #1e293b;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.9rem;
+        }
+
+        .footer-bottom {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding-top: 2rem;
+            border-top: 1px solid #1e293b;
+            text-align: center;
+            font-size: 0.85rem;
+        }
+
+        /* MOBILE NAV BOTTOM */
+        .mobile-bottom-nav {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: var(--surface-color);
+            border-top: 1px solid var(--border-color);
+            padding: 0.5rem;
+            justify-content: space-around;
+            z-index: 1000;
+        }
+
+        .mobile-nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+            font-weight: 500;
+            gap: 0.2rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        .mobile-nav-item.active {
+            color: var(--accent-blue);
+        }
+
+        @media (max-width: 768px) {
+            nav.desktop-nav, .header-actions .btn {
+                display: none;
+            }
+            .mobile-bottom-nav {
+                display: flex;
+            }
+            body {
+                padding-bottom: 70px;
+            }
+            .search-card {
+                grid-template-columns: 1fr;
+                margin-top: -2rem;
+            }
+            .dashboard-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
 </head>
 <body>
-<header>
-    <div class="logo">Les Beaux Séjours</div>
-    <nav>
-        <a href="#home" class="nav-link active">Accueil</a>
-        <a href="#catalogue" class="nav-link">Catalogue</a>
-        <a href="#services" class="nav-link">Services</a>
-        <a href="#contact" class="nav-link">Contact</a>
-        <a href="#connexion" class="nav-link">Connexion</a>
-    </nav>
-    <div class="burger" tabindex="0" aria-label="Menu">
-        <span></span><span></span><span></span>
-    </div>
-</header>
-<div class="mobile-nav" id="mobileNav">
-    <a href="#home" class="nav-link">Accueil</a>
-    <a href="#catalogue" class="nav-link">Catalogue</a>
-    <a href="#services" class="nav-link">Services</a>
-    <a href="#contact" class="nav-link">Contact</a>
-    <a href="#connexion" class="nav-link">Connexion</a>
-</div>
 
-<section id="home" class="hero">
-    <h2>Votre futur chez vous commence ici</h2>
-    <p>Découvrez des biens d'exception dans les plus beaux cadres du Sud‑Ouest. Villa, terrain, immeuble ou location, notre agence vous accompagne de la visite à la signature.</p>
-    <div style="text-align:center;margin-top:2rem;">
-        <button class="btn" onclick="scrollToSection('catalogue')">Voir le catalogue</button>
-        <button class="btn secondary" onclick="scrollToSection('contact')">Nous contacter</button>
-    </div>
-</section>
+    <!-- HEADER -->
+    <header>
+        <a href="#" class="logo-container" onclick="router('home'); return false;">
+            <div class="logo-icon">BS</div>
+            <span class="brand-title">Les Beaux Séjours</span>
+        </a>
 
-<section id="catalogue">
-    <h2>Catalogue des biens</h2>
-    <div class="filters" style="display:flex;flex-wrap:wrap;gap:var(--gap);justify-content:center;margin-bottom:2rem;">
-        <select id="filterType">
-            <option value="">Tous types</option>
-            <option value="vente">Vente</option>
-            <option value="location">Location</option>
-        </select>
-        <select id="filterCategory">
-            <option value="">Toutes catégories</option>
-            <option value="villa">Villa</option>
-            <option value="immeuble">Immeuble</option>
-            <option value="terrain_constructible">Terrain constructible</option>
-            <option value="terrain_agricole">Terrain agricole</option>
-            <option value="appartement">Appartement</option>
-        </select>
-        <input type="number" id="filterPriceMin" placeholder="Prix min (€)" min="0">
-        <input type="number" id="filterPriceMax" placeholder="Prix max (€)" min="0">
-        <button class="btn" id="applyFilters">Filtrer</button>
-    </div>
-    <div id="loader" style="text-align:center;color:var(--accent-cyan);">Chargement des biens…</div>
-    <div class="grid grid-3" id="productGrid" style="opacity:0;transition:opacity 0.5s;"></div>
-</section>
+        <nav class="desktop-nav">
+            <a href="#home" onclick="router('home'); return false;" class="nav-link active" data-target="home">Accueil</a>
+            <a href="#catalog" onclick="router('catalog'); return false;" class="nav-link" data-target="catalog">Catalogue</a>
+            <a href="#partners" onclick="router('partners'); return false;" class="nav-link" data-target="partners">Partenaires</a>
+            <a href="#contact" onclick="router('contact'); return false;" class="nav-link" data-target="contact">Contact</a>
+        </nav>
 
-<section id="gallery">
-    <h2>Galerie</h2>
-    <div class="grid grid-3">
-        <div class="card"><img src="https://via.placeholder.com/400x300?text=Image+1" alt="Image 1"></div>
-        <div class="card"><img src="https://via.placeholder.com/400x300?text=Image+2" alt="Image 2"></div>
-        <div class="card"><img src="https://via.placeholder.com/400x300?text=Image+3" alt="Image 3"></div>
-        <div class="card"><img src="https://via.placeholder.com/400x300?text=Image+4" alt="Image 4"></div>
-    </div>
-</section>
+        <div class="header-actions">
+            <select class="currency-select" id="currencySelector" onchange="changeCurrency(this.value)">
+                <option value="EUR">EUR (€)</option>
+                <option value="CHF">CHF (CHF)</option>
+                <option value="USD">USD ($)</option>
+            </select>
+            <button class="btn btn-outline" id="authBtn" onclick="openAuthModal()">Connexion</button>
+        </div>
+    </header>
 
-<section id="services">
-    <h2>Nos services</h2>
-    <div class="grid grid-3">
-        <div class="card">
-            <div class="content">
-                <h3>Estimation gratuite</h3>
-                <p>Obtenez une estimation précise de la valeur de votre bien grâce à nos experts certifiés.</p>
+    <!-- MAIN VIEW CONTAINER -->
+    <main id="appView">
+    <section style="display:none;"><img src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=800&q=80" alt="Extra Section Image 1"><img src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=800&q=80" alt="Extra Section Image 2"></section>
+    <section style="display:none;"><h3>Section supplémentaire 4</h3><p>Contenu additionnel 4.</p></section>
+    <section style="display:none;"><h3>Section supplémentaire 5</h3><p>Contenu additionnel 5.</p></section>
+        <!-- Dynamically rendered views -->
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-col">
+                <h4>Les Beaux Séjours</h4>
+                <p>Agence immobilière de prestige spécialisée dans l'architecture contemporaine et les biens d'exception depuis 2012.</p>
+                <div class="social-icons" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                    <a href="https://facebook.com" target="_blank" title="Facebook">FB</a>
+                    <a href="https://instagram.com" target="_blank" title="Instagram">IG</a>
+                    <a href="https://twitter.com" target="_blank" title="X">X</a>
+                    <a href="https://snapchat.com" target="_blank" title="Snapchat">SC</a>
+                    <a href="https://reddit.com" target="_blank" title="Reddit">RD</a>
+                    <a href="https://mytok.app" target="_blank" title="Mytok">MT</a>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4>Navigation</h4>
+                <a href="#home" onclick="router('home'); return false;">Accueil</a>
+                <a href="#catalog" onclick="router('catalog'); return false;">Catalogue des biens</a>
+                <a href="#partners" onclick="router('partners'); return false;">Partenaires & Réseau</a>
+                <a href="#contact" onclick="router('contact'); return false;">Nous contacter</a>
+            </div>
+            <div class="footer-col">
+                <h4>Partenaires Officiels</h4>
+                <a href="https://mytok-webapp-ai.com" target="_blank">mytok-webapp-ai.com</a>
+                <a href="https://mytok.app" target="_blank">mytok.app ecosystem</a>
+            </div>
+            <div class="footer-col">
+                <h4>Contact Agence</h4>
+                <p>14 Avenue de la République, 75011 Paris</p>
+                <p>Tél : +33 1 42 68 55 00</p>
+                <p>Email : contact@lesbeauxsejours.immo</p>
             </div>
         </div>
-        <div class="card">
-            <div class="content">
-                <h3>Gestion locative</h3>
-                <p>Nous prenons en charge la recherche de locataires, les contrats et la gestion quotidienne.</p>
+        <div class="footer-bottom">
+            &copy; 2026 Les Beaux Séjours. Tous droits réservés. Propulsé par MyTok Webapp AI.
+        </div>
+    </footer>
+
+    <!-- MOBILE BOTTOM NAVIGATION -->
+    <div class="mobile-bottom-nav">
+        <button class="mobile-nav-item active" onclick="router('home')">
+            <span>🏠</span>
+            <span>Accueil</span>
+        </button>
+        <button class="mobile-nav-item" onclick="router('catalog')">
+            <span>🏢</span>
+            <span>Catalogue</span>
+        </button>
+        <button class="mobile-nav-item" onclick="router('partners')">
+            <span>🤝</span>
+            <span>Partenaires</span>
+        </button>
+        <button class="mobile-nav-item" onclick="router('contact')">
+            <span>✉️</span>
+            <span>Contact</span>
+        </button>
+        <button class="mobile-nav-item" onclick="handleMobileAccountClick()">
+            <span>👤</span>
+            <span id="mobileAccountLabel">Compte</span>
+        </button>
+    </div>
+
+    <!-- MODAL AUTHENTIFICATION -->
+    <div class="modal-overlay" id="authModal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3 id="authModalTitle">Connexion à votre espace</h3>
+                <button class="modal-close" onclick="closeAuthModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="success-msg" id="authSuccess"></div>
+                <form id="authForm" onsubmit="handleAuthSubmit(event)">
+                    <div class="form-group" id="nameGroup" style="display:none;">
+                        <label for="authName">Nom complet</label>
+                        <input type="text" id="authName" placeholder="Jean Dupont">
+                        <div class="error-msg" id="nameError">Veuillez entrer votre nom.</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="authEmail">Adresse e-mail</label>
+                        <input type="email" id="authEmail" required placeholder="nom@exemple.com">
+                        <div class="error-msg" id="emailError">Email invalide.</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="authPassword">Mot de passe</label>
+                        <input type="password" id="authPassword" required placeholder="8 caractères minimum">
+                        <div class="error-msg" id="passwordError">Le mot de passe doit contenir au moins 8 caractères.</div>
+                    </div>
+                    <div class="form-group" id="codeGroup" style="display:none;">
+                        <label for="authCode">Code de vérification (reçu par e-mail)</label>
+                        <input type="text" id="authCode" placeholder="123456">
+                    </div>
+                    <button type="submit" class="btn btn-primary" id="authSubmitBtn" style="width: 100%; margin-bottom: 1rem;">Se connecter</button>
+                    <button type="button" class="btn btn-outline" onclick="handleGoogleAuth()" style="width: 100%; display: flex; gap: 0.5rem; align-items: center; justify-content: center;">
+                        <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.13 0-5.78-2.11-6.73-4.96H1.15v3.14C3.15 21.32 7.24 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.24c-.25-.72-.38-1.49-.38-2.24s.13-1.52.38-2.24V6.62H1.15C.42 8.08 0 9.98 0 12s.42 3.92 1.15 5.38l4.12-3.14z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.24 0 3.15 2.68 1.15 6.62l4.12 3.14c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
+                        Continuer avec Google
+                    </button>
+                </form>
+                <p style="text-align: center; margin-top: 1rem; font-size: 0.85rem; color: var(--text-secondary);">
+                    <span id="toggleAuthModeText">Pas encore de compte ?</span> 
+                    <a href="#" onclick="toggleAuthMode(); return false;" id="toggleAuthModeBtn" style="color: var(--accent-blue); font-weight: 600;">S'inscrire</a>
+                </p>
             </div>
         </div>
-        <div class="card">
-            <div class="content">
-                <h3>Valorisation foncière</h3>
-                <p>Accompagnement complet pour le développement de terrains agricoles ou constructibles.</p>
-            </div>
-        </div>
     </div>
-</section>
 
-<section id="contact">
-    <h2>Contactez‑nous</h2>
-    <p style="text-align:center;">Agence Les Beaux Séjours – 12 Rue du Soleil, 33000 Bordeaux – <a href="tel:+33512345678">03 51 23 45 78</a> – <a href="mailto:contact.mytok.app@gmail.com">contact.mytok.app@gmail.com</a></p>
-    <div style="max-width:600px;margin:auto;">
-        <form id="contactForm">
-            <div>
-                <label for="cname">Nom</label>
-                <input type="text" id="cname" name="name" required style="width:100%;padding:0.6rem;border-radius:var(--radius);border:none;margin-top:0.4rem;">
-            </div>
-            <div style="margin-top:1rem;">
-                <label for="cemail">Email</label>
-                <input type="email" id="cemail" name="email" required style="width:100%;padding:0.6rem;border-radius:var(--radius);border:none;margin-top:0.4rem;">
-            </div>
-            <div style="margin-top:1rem;">
-                <label for="cmessage">Message</label>
-                <textarea id="cmessage" name="message" rows="4" required style="width:100%;padding:0.6rem;border-radius:var(--radius);border:none;margin-top:0.4rem;"></textarea>
-            </div>
-            <button type="submit" class="btn" style="margin-top:1rem;">Envoyer</button>
-        </form>
-    </div>
-</section>
+    <!-- SCRIPT APPLICATION -->
+    <script>
+        let currentCurrency = 'EUR';
+        let currencyRates = { EUR: 1, CHF: 0.96, USD: 1.08 };
+        let currencySymbols = { EUR: '€', CHF: 'CHF', USD: '$' };
+        let isSignupMode = false;
+        let currentUser = null;
 
-<section id="connexion">
-    <h2>Connexion / Mon compte</h2>
-    <div id="authContainer" style="text-align:center;">
-        <button class="btn" id="googleSignInBtn">Continuer avec Google</button>
-    </div>
-</section>
-
-<footer>
-    <p>&copy; 2026 Les Beaux Séjours – Tous droits réservés.</p>
-    <p><a href="https://mytok.app" target="_blank">Propulsé par MyTok</a></p>
-</footer>
-
-<div id="toast" class="toast" aria-live="polite"></div>
-
-<script>
-/* Global helpers */
-function showToast(message, type='info'){
-    const toast = document.getElementById('toast');
-    toast.textContent = message;
-    toast.style.background = type==='error' ? '#ff4e4e' : (type==='success' ? '#00ff88' : '#222');
-    toast.classList.add('show');
-    setTimeout(()=>toast.classList.remove('show'),3000);
-}
-function scrollToSection(id){
-    document.getElementById(id).scrollIntoView({behavior:'smooth'});
-}
-
-/* Navigation handling */
-const navLinks = document.querySelectorAll('nav a, .mobile-nav a');
-function setActiveLink(){
-    const hash = location.hash || '#home';
-    navLinks.forEach(a=>a.classList.toggle('active', a.getAttribute('href')===hash));
-}
-window.addEventListener('hashchange',setActiveLink);
-setActiveLink();
-
-/* Burger menu */
-const burger = document.querySelector('.burger');
-const mobileNav = document.getElementById('mobileNav');
-burger.addEventListener('click',()=>mobileNav.style.display = mobileNav.style.display==='flex' ? 'none' : 'flex');
-
-/* IntersectionObserver for sections */
-const observer = new IntersectionObserver((entries)=> {
-    entries.forEach(entry=>{
-        if(entry.isIntersecting){
-            entry.target.style.opacity = 1;
-            observer.unobserve(entry.target);
+        // Init App Data Seed if empty
+        async function initData() {
+            try {
+                const products = await MyTokData.list('produits');
+                if (!products || products.length === 0) {
+                    await MyTokData.create('produits', {
+                        title: "Somptueuse Villa Contemporaine",
+                        type: "vente",
+                        category: "villa",
+                        price: 1450000,
+                        currency: "EUR",
+                        city: "Biarritz",
+                        surface: 380,
+                        image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80",
+                        description: "Vue panoramique, piscine miroir, prestations haut de gamme.",
+                        features: ["Piscine", "Domotique", "Vue mer"]
+                    });
+                    await MyTokData.create('produits', {
+                        title: "Immeuble de Rapport",
+                        type: "vente",
+                        category: "immeuble",
+                        price: 2200000,
+                        currency: "EUR",
+                        city: "Bordeaux",
+                        surface: 600,
+                        image: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=800&q=80",
+                        description: "Idéal investisseur, rendement 5%.",
+                        features: ["Ascenseur", "Parking"]
+                    });
+                    await MyTokData.create('produits', {
+                        title: "Domaine Agricole d'Exception",
+                        type: "vente",
+                        category: "terrain_agricole",
+                        price: 450000,
+                        currency: "EUR",
+                        city: "Fribourg",
+                        surface: 50000,
+                        image: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=80",
+                        description: "Terrain agricole de 5 hectares avec bâtisses.",
+                        features: ["Eau", "Clôturé"]
+                    });
+                }
+            } catch(e) {
+                console.error("Init data error", e);
+            }
         }
-    });
-},{threshold:0.1});
-document.querySelectorAll('section').forEach(sec=>observer.observe(sec));
 
-/* Data loading */
-async function loadProducts(){
-    try{
-        const products = await MyTokData.list('produits');
-        window.allProducts = products;
-        renderProducts(products);
-        document.getElementById('loader').style.display='none';
-    }catch(e){
-        showToast('Erreur lors du chargement des biens.', 'error');
-    }
-}
-function renderProducts(list){
-    const grid = document.getElementById('productGrid');
-    grid.innerHTML='';
-    if(list.length===0){
-        grid.innerHTML='<p style="grid-column:1/-1;text-align:center;color:var(--accent-magenta);">Aucun bien ne correspond aux critères.</p>';
-        return;
-    }
-    list.forEach(p=>{
-        const card = document.createElement('div');
-        card.className='card';
-        card.innerHTML=`
-            <div style="position:relative;">
-                <img src="${p.image}" alt="${p.name}">
-                <span class="badge">${p.type === 'vente' ? 'À Vendre' : 'À Louer'}</span>
-            </div>
-            <div class="content">
-                <h3>${p.name}</h3>
-                <p style="margin:0.5rem 0;color:var(--text-secondary);font-size:0.9rem;">${p.location}</p>
-                <p class="price">${formatPrice(p.price,p.currency)}</p>
-                <button class="btn secondary" data-id="produits-${p.id}" onclick="viewDetail(this)">Voir</button>
-            </div>`;
-        grid.appendChild(card);
-    });
-}
-function formatPrice(price,currency){
-    const cur = currency?.toUpperCase()||'EUR';
-    return new Intl.NumberFormat('fr-FR',{style:'currency',currency:cur}).format(price);
-}
-function applyFilters(){
-    const type = document.getElementById('filterType').value;
-    const cat = document.getElementById('filterCategory').value;
-    const min = Number(document.getElementById('filterPriceMin').value)||0;
-    const max = Number(document.getElementById('filterPriceMax').value)||Infinity;
-    const filtered = window.allProducts.filter(p=>{
-        const matchType = type? p.type===type : true;
-        const matchCat = cat? p.category===cat : true;
-        const price = p.price;
-        return matchType && matchCat && price>=min && price<=max;
-    });
-    renderProducts(filtered);
-}
-document.getElementById('applyFilters').addEventListener('click',applyFilters);
-
-/* Detail modal */
-function viewDetail(btn){
-    const rawId = btn.dataset.id;
-    const id = rawId.replace(/^produits-/, '');
-    const product = window.allProducts.find(p=>p.id===id);
-    if(!product) return;
-    const modal = document.createElement('div');
-    modal.style.position='fixed';
-    modal.style.top=0;
-    modal.style.left=0;
-    modal.style.right=0;
-    modal.style.bottom=0;
-    modal.style.background='rgba(0,0,0,0.8)';
-    modal.style.display='flex';
-    modal.style.alignItems='center';
-    modal.style.justifyContent='center';
-    modal.innerHTML=`
-        <div class="card" style="max-width:800px;width:90%;background:${getComputedStyle(document.documentElement).getPropertyValue('--glass')};">
-            <div style="position:relative;">
-                <img src="${product.image}" alt="${product.name}">
-                <span class="badge">${product.type === 'vente' ? 'À Vendre' : 'À Louer'}</span>
-                <button class="btn" style="position:absolute;top:8px;right:8px;" onclick="closeModal(this)">✕</button>
-            </div>
-            <div class="content">
-                <h3>${product.name}</h3>
-                <p>${product.description}</p>
-                <ul style="margin:0.5rem 0;padding-left:1.2rem;">
-                    ${product.features.map(f=>`<li>${f}</li>`).join('')}
-                </ul>
-                <p class="price">${formatPrice(product.price,product.currency)}</p>
-                <button class="btn" onclick="requestVisit('${product.id}')">Demander une visite</button>
-            </div>
-        </div>`;
-    document.body.appendChild(modal);
-}
-function closeModal(btn){
-    btn.closest('div').parentElement.remove();
-}
-function requestVisit(productId){
-    if(!window.currentUser){
-        showToast('Vous devez être connecté pour demander une visite.', 'error');
-        return;
-    }
-    const date = prompt('Entrez une date de visite (YYYY-MM-DD) :');
-    if(!date) return;
-    const time = prompt('Entrez une heure (HH:MM) :');
-    if(!time) return;
-    const reservation = {productId, date, time, userId:window.currentUser.id};
-    MyTokData.create('reservations', reservation)
-        .then(()=>{showToast('Visite demandée – vous recevrez une confirmation.', 'success'); closeModal(document.querySelector('.card button.btn'));})
-        .catch(()=>showToast('Erreur lors de la demande.', 'error'));
-}
-
-/* Auth handling */
-let currentUser=null;
-async function checkAuth(){
-    try{
-        const user = await MyTokData.auth.me();
-        if(user){
-            window.currentUser=user;
-            renderUserPanel(user);
+        async function checkUserSession() {
+            try {
+                currentUser = await MyTokData.auth.me();
+                updateAuthUI();
+            } catch(e) {
+                currentUser = null;
+            }
         }
-    }catch(e){/* ignore */ }
-}
-async function signInWithGoogle(){
-    try{
-        const user = await MyTokData.auth.google();
-        window.currentUser=user;
-        renderUserPanel(user);
-        showToast(`Bienvenue ${user.name}`, 'success');
-    }catch(e){
-        showToast('Connexion échouée.', 'error');
-    }
-}
-function renderUserPanel(user){
-    const container = document.getElementById('authContainer');
-    container.innerHTML = `
-        <p>Connecté en tant que ${user.name} (${user.email})</p>
-        <button class="btn secondary" id="logoutBtn">Déconnexion</button>
-        <div style="margin-top:1rem;">
-            <h3>Mes réservations</h3>
-            <ul id="myReservations" style="list-style:none;padding:0;"></ul>
-        </div>`;
-    document.getElementById('logoutBtn').addEventListener('click',logout);
-    loadMyReservations();
-    if(user.role==='admin'){
-        loadAdminPanel();
-    }
-}
-async function logout(){
-    await MyTokData.auth.logout();
-    window.currentUser=null;
-    document.getElementById('authContainer').innerHTML='<button class="btn" id="googleSignInBtn">Continuer avec Google</button>';
-    document.getElementById('googleSignInBtn').addEventListener('click',signInWithGoogle);
-    showToast('Déconnecté.');
-}
-async function loadMyReservations(){
-    const list = await MyTokData.list('reservations', {userId:window.currentUser.id});
-    const ul = document.getElementById('myReservations');
-    ul.innerHTML='';
-    if(list.length===0){
-        ul.innerHTML='<li>Aucune réservation.</li>';
-        return;
-    }
-    for(const r of list){
-        const prod = window.allProducts.find(p=>p.id===r.productId);
-        const li = document.createElement('li');
-        li.style.padding='0.4rem 0';
-        li.textContent=`${prod?.name||'Bien'} – ${r.date} à ${r.time}`;
-        ul.appendChild(li);
-    }
-}
-document.getElementById('googleSignInBtn').addEventListener('click',signInWithGoogle);
 
-/* Admin panel */
-async function loadAdminPanel(){
-    const adminDiv = document.createElement('div');
-    adminDiv.style.marginTop='2rem';
-    adminDiv.innerHTML='<h3>Administration</h3><div id="adminGrid" class="grid grid-3"></div>';
-    document.getElementById('authContainer').appendChild(adminDiv);
-    const products = await MyTokData.list('produits');
-    const grid = document.getElementById('adminGrid');
-    products.forEach(p=>{
-        const card = document.createElement('div');
-        card.className='card';
-        card.innerHTML=`
-            <div style="position:relative;">
-                <img src="${p.image}" alt="${p.name}">
-                <span class="badge">${p.type}</span>
-            </div>
-            <div class="content">
-                <h3>${p.name}</h3>
-                <p class="price">${formatPrice(p.price,p.currency)}</p>
-                <button class="btn" data-id="produits-${p.id}" onclick="editProduct(this)">Éditer</button>
-                <button class="btn secondary" data-id="produits-${p.id}" onclick="deleteProduct(this)" style="margin-left:0.5rem;">Supprimer</button>
-            </div>`;
-        grid.appendChild(card);
-    });
-}
-function editProduct(btn){
-    const rawId = btn.dataset.id;
-    const id = rawId.replace(/^produits-/, '');
-    const prod = window.allProducts.find(p=>p.id===id);
-    const newPrice = prompt('Nouveau prix (€) :', prod.price);
-    if(!newPrice) return;
-    MyTokData.update('produits', id, {price:Number(newPrice)})
-        .then(()=>{showToast('Produit mis à jour.', 'success'); loadProducts();})
-        .catch(()=>showToast('Erreur lors de la mise à jour.', 'error'));
-}
-function deleteProduct(btn){
-    const rawId = btn.dataset.id;
-    const id = rawId.replace(/^produits-/, '');
-    if(!confirm('Supprimer ce bien ?')) return;
-    MyTokData.remove('produits', id)
-        .then(()=>{showToast('Produit supprimé.', 'success'); loadProducts();})
-        .catch(()=>showToast('Erreur lors de la suppression.', 'error'));
-}
+        function updateAuthUI() {
+            const authBtn = document.getElementById('authBtn');
+            const mobileLabel = document.getElementById('mobileAccountLabel');
+            if (currentUser) {
+                authBtn.textContent = "Mon compte";
+                authBtn.onclick = () => router('account');
+                mobileLabel.textContent = "Compte";
+            } else {
+                authBtn.textContent = "Connexion";
+                authBtn.onclick = () => openAuthModal();
+                mobileLabel.textContent = "Connexion";
+            }
+        }
 
-/* Contact form */
-document.getElementById('contactForm').addEventListener('submit', async e=>{
-    e.preventDefault();
-    const name = e.target.cname.value.trim();
-    const email = e.target.cemail.value.trim();
-    const message = e.target.cmessage.value.trim();
-    if(!name||!email||!message){
-        showToast('Tous les champs sont obligatoires.', 'error');
-        return;
-    }
-    try{
-        await MyTokData.create('messages',{name,email,message,created:new Date()});
-        showToast('Message envoyé avec succès.', 'success');
-        e.target.reset();
-    }catch{
-        showToast('Erreur d’envoi.', 'error');
-    }
-});
+        function handleMobileAccountClick() {
+            if (currentUser) {
+                router('account');
+            } else {
+                openAuthModal();
+            }
+        }
 
-/* Init */
-loadProducts();
-checkAuth();
-</script>
+        function changeCurrency(curr) {
+            currentCurrency = curr;
+            router(window.location.hash.replace('#', '') || 'home');
+        }
+
+        function formatPrice(amount, originalCurrency = 'EUR') {
+            const baseAmount = amount / (currencyRates[originalCurrency] || 1);
+            const converted = baseAmount * (currencyRates[currentCurrency] || 1);
+            return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: currentCurrency, maximumFractionDigits: 0 }).format(converted);
+        }
+
+        // Router
+        async function router(view, params = {}) {
+            const app = document.getElementById('appView');
+            window.location.hash = view;
+            
+            // Update nav active states
+            document.querySelectorAll('.nav-link, .mobile-nav-item').forEach(el => el.classList.remove('active'));
+            const activeLink = document.querySelector(`[data-target="${view}"]`);
+            if(activeLink) activeLink.classList.add('active');
+
+            window.scrollTo(0,0);
+
+            if (view === 'home') {
+                await renderHome(app);
+            } else if (view === 'catalog') {
+                await renderCatalog(app, params);
+            } else if (view === 'partners') {
+                renderPartners(app);
+            } else if (view === 'contact') {
+                renderContact(app);
+            } else if (view === 'account') {
+                await renderAccount(app);
+            } else {
+                await renderHome(app);
+            }
+        }
+
+        // Render Views
+        async function renderHome(container) {
+            let products = [];
+            try {
+                products = await MyTokData.list('produits');
+            } catch(e) {}
+
+            container.innerHTML = `
+                <section class="hero">
+                    <div class="hero-content">
+                        <h1>L'immobilier d'exception à votre mesure</h1>
+                        <p>Découvrez notre sélection de villas, immeubles et domaines de prestige rigoureusement sélectionnés.</p>
+                        <button class="btn btn-primary" onclick="router('catalog')">Explorer le catalogue</button>
+                    </div>
+                </section>
+
+                <div class="search-card">
+                    <div class="search-group">
+                        <label>Type de bien</label>
+                        <select id="searchCategory">
+                            <option value="">Tous les types</option>
+                            <option value="villa">Villa de prestige</option>
+                            <option value="immeuble">Immeuble</option>
+                            <option value="terrain_agricole">Terrain agricole</option>
+                        </select>
+                    </div>
+                    <div class="search-group">
+                        <label>Ville / Région</label>
+                        <input type="text" id="searchCity" placeholder="Ex: Biarritz, Paris...">
+                    </div>
+                    <div class="search-group">
+                        <label>Budget max</label>
+                        <select id="searchPrice">
+                            <option value="">Aucune limite</option>
+                            <option value="500000">500 000 €</option>
+                            <option value="1500000">1 500 000 €</option>
+                            <option value="3000000">3 000 000 €</option>
+                        </select>
+                    </div>
+                    <div style="display: flex; align-items: flex-end;">
+                        <button class="btn btn-primary" style="width: 100%; height: 46px;" onclick="executeSearch()">Rechercher</button>
+                    </div>
+                </div>
+
+                <div class="container">
+                    <div class="section-header">
+                        <div class="section-title">
+                            <h2>Biens à la une</h2>
+                            <p>Nos dernières exclusivités sur le marché</p>
+                        </div>
+                        <button class="btn btn-outline" onclick="router('catalog')">Voir tout &rarr;</button>
+                    </div>
+
+                    <div class="properties-grid" id="featuredGrid">
+                        ${products.slice(0, 3).map(p => `
+                            <div class="property-card">
+                                <div class="property-image-wrapper">
+                                    <img src="${p.image}" alt="${p.title}" loading="lazy">
+                                    <div class="property-badge">${p.type}</div>
+                                </div>
+                                <div class="property-content">
+                                    <div class="property-price">${formatPrice(p.price, p.currency || 'EUR')}</div>
+                                    <div class="property-title">${p.title}</div>
+                                    <div class="property-location">📍 ${p.city}</div>
+                                    <p style="font-size: 0.9strem; color: var(--text-secondary); margin-bottom: 1rem;">${p.description}</p>
+                                    <div class="property-features">
+                                        <span>📐 ${p.surface} m²</span>
+                                        ${p.features && p.features[0] ? `<span>✨ ${p.features[0]}</span>` : ''}
+                                    </div>
+                                    <div class="property-footer">
+                                        <button class="btn btn-primary" style="width: 100%;" onclick="openReservationModal('${p.id}', '${p.title.replace(/'/g, "\\'")}')">Planifier une visite</button>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        async function renderCatalog(container, filters = {}) {
+            let products = [];
+            try {
+                products = await MyTokData.list('produits');
+            } catch(e) {}
+
+            container.innerHTML = `
+                <div class="container">
+                    <div class="section-header">
+                        <div class="section-title">
+                            <h2>Catalogue Complet</h2>
+                            <p>Trouvez le bien qui correspond à vos exigences</p>
+                        </div>
+                    </div>
+
+                    <div class="search-card" style="margin: 0 0 3rem 0; width: 100%;">
+                        <div class="search-group">
+                            <label>Type</label>
+                            <select id="catCategory" onchange="filterCatalog()">
+                                <option value="">Tous</option>
+                                <option value="villa" ${filters.category === 'villa' ? 'selected' : ''}>Villa</option>
+                                <option value="immeuble" ${filters.category === 'immeuble' ? 'selected' : ''}>Immeuble</option>
+                                <option value="terrain_agricole" ${filters.category === 'terrain_agricole' ? 'selected' : ''}>Terrain agricole</option>
+                            </select>
+                        </div>
+                        <div class="search-group">
+                            <label>Ville</label>
+                            <input type="text" id="catCity" value="${filters.city || ''}" placeholder="Ville..." oninput="filterCatalog()">
+                        </div>
+                        <div class="search-group">
+                            <label>Prix max</label>
+                            <input type="number" id="catPrice" value="${filters.price || ''}" placeholder="Max..." oninput="filterCatalog()">
+                        </div>
+                    </div>
+
+                    <div class="properties-grid" id="catalogGrid">
+                        ${renderPropertyList(products, filters)}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderPropertyList(products, filters) {
+            let filtered = products;
+            if (filters.category) filtered = filtered.filter(p => p.category === filters.category);
+            if (filters.city) filtered = filtered.filter(p => p.city.toLowerCase().includes(filters.city.toLowerCase()));
+            if (filters.price) filtered = filtered.filter(p => p.price <= Number(filters.price));
+
+            if (filtered.length === 0) {
+                return `<div style="grid-column: 1/-1; text-align: center; padding: 4rem; color: var(--text-secondary);">Aucun bien ne correspond à vos critères.</div>`;
+            }
+
+            return filtered.map(p => `
+                <div class="property-card">
+                    <div class="property-image-wrapper">
+                        <img src="${p.image}" alt="${p.title}" loading="lazy">
+                        <div class="property-badge">${p.type}</div>
+                    </div>
+                    <div class="property-content">
+                        <div class="property-price">${formatPrice(p.price, p.currency || 'EUR')}</div>
+                        <div class="property-title">${p.title}</div>
+                        <div class="property-location">📍 ${p.city}</div>
+                        <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1rem;">${p.description}</p>
+                        <div class="property-features">
+                            <span>📐 ${p.surface} m²</span>
+                            ${p.features && p.features[0] ? `<span>✨ ${p.features[0]}</span>` : ''}
+                        </div>
+                        <div class="property-footer">
+                            <button class="btn btn-primary" style="width: 100%;" onclick="openReservationModal('${p.id}', '${p.title.replace(/'/g, "\\'")}')">Planifier une visite</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function filterCatalog() {
+            const category = document.getElementById('catCategory').value;
+            const city = document.getElementById('catCity').value;
+            const price = document.getElementById('catPrice').value;
+            
+            let products = [];
+            try {
+                products = await MyTokData.list('produits');
+            } catch(e) {}
+
+            document.getElementById('catalogGrid').innerHTML = renderPropertyList(products, { category, city, price });
+        }
+
+        function executeSearch() {
+            const category = document.getElementById('searchCategory').value;
+            const city = document.getElementById('searchCity').value;
+            const price = document.getElementById('searchPrice').value;
+            router('catalog', { category, city, price });
+        }
+
+        function renderPartners(container) {
+            container.innerHTML = `
+                <div class="container">
+                    <div class="section-header">
+                        <div class="section-title">
+                            <h2>Nos Partenaires de Confiance</h2>
+                            <p>Un réseau d'experts pour vous accompagner dans tous vos projets immobiliers et financiers</p>
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem;">
+                        <div style="background: var(--surface-color); padding: 2rem; border-radius: var(--radius); border: 1px solid var(--border-color);">
+                            <h3 style="margin-bottom: 1rem; color: var(--accent-blue);">MyTok Ecosystem</h3>
+                            <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">Plateforme technologique de pointe pour la gestion de portefeuilles immobiliers connectés.</p>
+                            <a href="https://mytok.app" target="_blank" class="btn btn-outline" style="width: 100%;">Visiter mytok.app</a>
+                        </div>
+                        <div style="background: var(--surface-color); padding: 2rem; border-radius: var(--radius); border: 1px solid var(--border-color);">
+                            <h3 style="margin-bottom: 1rem; color: var(--accent-blue);">MyTok Webapp AI</h3>
+                            <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">Solutions d'intelligence artificielle intégrées pour l'estimation et l'analyse de marché.</p>
+                            <a href="https://mytok-webapp-ai.com" target="_blank" class="btn btn-outline" style="width: 100%;">Visiter mytok-webapp-ai.com</a>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderContact(container) {
+            container.innerHTML = `
+                <div class="container" style="max-width: 800px;">
+                    <div class="section-header" style="text-align: center; display: block;">
+                        <h2 style="font-size: 2.5rem; margin-bottom: 0.5rem;">Contactez notre agence</h2>
+                        <p>Une question, un projet d'acquisition ou de vente ? Nos conseillers vous répondent en moins de 30 minutes.</p>
+                    </div>
+                    <div style="background: var(--surface-color); padding: 2.5rem; border-radius: var(--radius); border: 1px solid var(--border-color);">
+                        <div class="success-msg" id="contactSuccess">Votre message a été envoyé avec succès. Nous vous contacterons rapidement.</div>
+                        <form onsubmit="handleContactSubmit(event)">
+                            <div class="form-group">
+                                <label>Nom complet</label>
+                                <input type="text" id="contactName" required placeholder="Votre nom">
+                            </div>
+                            <div class="form-group">
+                                <label>Adresse e-mail</label>
+                                <input type="email" id="contactEmail" required placeholder="votre@email.com">
+                            </div>
+                            <div class="form-group">
+                                <label>Message</label>
+                                <textarea id="contactMessage" rows="5" required placeholder="Décrivez votre projet..."></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary" style="width: 100%;">Envoyer le message</button>
+                        </form>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function handleContactSubmit(e) {
+            e.preventDefault();
+            const name = document.getElementById('contactName').value;
+            const email = document.getElementById('contactEmail').value;
+            const message = document.getElementById('contactMessage').value;
+
+            try {
+                await MyTokData.create('messages', { name, email, message });
+                document.getElementById('contactSuccess').style.display = 'block';
+                e.target.reset();
+            } catch(err) {
+                alert("Erreur lors de l'envoi du message.");
+            }
+        }
+
+        async function renderAccount(container) {
+            if (!currentUser) {
+                router('home');
+                openAuthModal();
+                return;
+            }
+
+            let reservations = [];
+            let messages = [];
+            let payments = [];
+            try {
+                reservations = await MyTokData.list('reservations');
+                messages = await MyTokData.list('messages');
+                payments = await MyTokData.list('paiements');
+            } catch(e) {}
+
+            container.innerHTML = `
+                <div class="container">
+                    <div class="dashboard-layout">
+                        <div class="dashboard-sidebar">
+                            <h3 style="margin-bottom: 1.5rem; font-size: 1.1rem;">Mon Espace</h3>
+                            <ul class="dashboard-menu">
+                                <li><button class="active" onclick="switchTab(this, 'resTab')">Mes Visites</button></li>
+                                <li><button onclick="switchTab(this, 'msgTab')">Mes Messages</button></li>
+                                <li><button onclick="switchTab(this, 'payTab')">Mes Paiements</button></li>
+                                ${currentUser.role === 'admin' ? '<li><button onclick="switchTab(this, \'adminTab\')" style="color:var(--accent-blue); font-weight:700;">Administration</button></li>' : ''}
+                                <li><button onclick="handleLogout()" style="color: #dc2626; margin-top: 2rem;">Se déconnecter</button></li>
+                            </ul>
+                        </div>
+                        <div class="dashboard-content">
+                            <div id="resTab" class="tab-content">
+                                <h3>Mes demandes de visite</h3>
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Bien</th>
+                                            <th>Date</th>
+                                            <th>Heure</th>
+                                            <th>Statut</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${reservations.length === 0 ? '<tr><td colspan="4" style="text-align:center; color:var(--text-secondary);">Aucune visite planifiée</td></tr>' : reservations.map(r => `
+                                            <tr>
+                                                <td>${r.propertyName || 'Bien immobilier'}</td>
+                                                <td>${r.date}</td>
+                                                <td>${r.time}</td>
+                                                <td><span style="color:var(--accent-green); font-weight:600;">Confirmée</span></td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div id="msgTab" class="tab-content" style="display:none;">
+                                <h3>Mes Messages envoyés</h3>
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Message</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${messages.length === 0 ? '<tr><td colspan="2" style="text-align:center; color:var(--text-secondary);">Aucun message</td></tr>' : messages.map(m => `
+                                            <tr>
+                                                <td>${m.email}</td>
+                                                <td>${m.message}</td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div id="payTab" class="tab-content" style="display:none;">
+                                <h3>Historique des paiements</h3>
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Référence</th>
+                                            <th>Montant</th>
+                                            <th>Statut</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${payments.length === 0 ? '<tr><td colspan="3" style="text-align:center; color:var(--text-secondary);">Aucun paiement enregistré</td></tr>' : payments.map(p => `
+                                            <tr>
+                                                <td>${p.article || 'Transaction'}</td>
+                                                <td>${p.montant} €</td>
+                                                <td>${p.statut}</td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            ${currentUser.role === 'admin' ? `
+                                <div id="adminTab" class="tab-content" style="display:none;">
+                                    <h3>Administration Générale</h3>
+                                    <p style="color:var(--text-secondary); margin-top:0.5rem; margin-bottom:1.5rem;">Gestion globale des données de l'agence Les Beaux Séjours.</p>
+                                    <h4>Total des messages reçus : ${messages.length}</h4>
+                                    <h4>Total des visites réservées : ${reservations.length}</h4>
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function switchTab(btn, tabId) {
+            document.querySelectorAll('.dashboard-menu button').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.querySelectorAll('.tab-content').forEach(t => t.style.display = 'none');
+            document.getElementById(tabId).style.display = 'block';
+        }
+
+        async function handleLogout() {
+            try {
+                await MyTokData.auth.logout();
+                currentUser = null;
+                updateAuthUI();
+                router('home');
+            } catch(e) {}
+        }
+
+        // Reservation Modal Handler
+        let activePropertyId = null;
+        let activePropertyName = null;
+
+        function openReservationModal(propertyId, propertyName) {
+            if (!currentUser) {
+                openAuthModal();
+                return;
+            }
+            activePropertyId = propertyId;
+            activePropertyName = propertyName;
+            
+            // Create reservation modal dynamically if not exists
+            let modal = document.getElementById('reservationModal');
+            if (!modal) {
+                modal = document.createElement('div');
+                modal.id = 'reservationModal';
+                modal.className = 'modal-overlay';
+                modal.innerHTML = `
+                    <div class="modal-container">
+                        <div class="modal-header">
+                            <h3 id="resModalTitle">Planifier une visite</h3>
+                            <button class="modal-close" onclick="closeReservationModal()">&times;</button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="success-msg" id="resSuccess">Visite planifiée avec succès ! Retrouvez-la dans votre espace.</div>
+                            <form onsubmit="handleReservationSubmit(event)">
+                                <div class="form-group">
+                                    <label>Date de visite</label>
+                                    <input type="date" id="resDate" required min="${new Date().toISOString().split('T')[0]}">
+                                </div>
+                                <div class="form-group">
+                                    <label>Heure</label>
+                                    <select id="resTime" required>
+                                        <option value="10:00">10:00</option>
+                                        <option value="14:00">14:00</option>
+                                        <option value="16:30">16:30</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="btn btn-primary" style="width: 100%;">Confirmer la réservation</button>
+                            </form>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(modal);
+            }
+            document.getElementById('resModalTitle').textContent = `Visite : ${propertyName}`;
+            document.getElementById('resSuccess').style.display = 'none';
+            modal.classList.add('active');
+        }
+
+        function closeReservationModal() {
+            const modal = document.getElementById('reservationModal');
+            if(modal) modal.classList.remove('active');
+        }
+
+        async function handleReservationSubmit(e) {
+            e.preventDefault();
+            const date = document.getElementById('resDate').value;
+            const time = document.getElementById('resTime').value;
+
+            try {
+                await MyTokData.create('reservations', {
+                    userId: currentUser.id,
+                    propertyId: activePropertyId,
+                    propertyName: activePropertyName,
+                    date,
+                    time
+                });
+                document.getElementById('resSuccess').style.display = 'block';
+                setTimeout(() => {
+                    closeReservationModal();
+                }, 2000);
+            } catch(err) {
+                alert("Erreur lors de la réservation.");
+            }
+        }
+
+        // Auth Modal Handlers
+        function openAuthModal() {
+            document.getElementById('authModal').classList.add('active');
+        }
+
+        function closeAuthModal() {
+            document.getElementById('authModal').classList.remove('active');
+        }
+
+        function toggleAuthMode() {
+            isSignupMode = !isSignupMode;
+            document.getElementById('authModalTitle').textContent = isSignupMode ? "Créer un compte" : "Connexion à votre espace";
+            document.getElementById('nameGroup').style.display = isSignupMode ? 'block' : 'none';
+            document.getElementById('authSubmitBtn').textContent = isSignupMode ? "S'inscrire" : "Se connecter";
+            document.getElementById('toggleAuthModeText').textContent = isSignupMode ? "Déjà un compte ?" : "Pas encore de compte ?";
+            document.getElementById('toggleAuthModeBtn').textContent = isSignupMode ? "Se connecter" : "S'inscrire";
+        }
+
+        async function handleAuthSubmit(e) {
+            e.preventDefault();
+            const email = document.getElementById('authEmail').value;
+            const password = document.getElementById('authPassword').value;
+            const name = document.getElementById('authName').value;
+
+            if (password.length < 8) {
+                document.getElementById('passwordError').style.display = 'block';
+                return;
+            }
+            document.getElementById('passwordError').style.display = 'none';
+
+            try {
+                let res;
+                if (isSignupMode) {
+                    res = await MyTokData.auth.signup(email, password, name);
+                } else {
+                    res = await MyTokData.auth.login(email, password);
+                }
+
+                if (res && res.needs_code) {
+                    document.getElementById('codeGroup').style.display = 'block';
+                    return;
+                }
+
+                currentUser = await MyTokData.auth.me();
+                updateAuthUI();
+                closeAuthModal();
+                router('account');
+            } catch(err) {
+                alert("Erreur d'authentification : " + (err.message || "Vérifiez vos identifiants"));
+            }
+        }
+
+        async function handleGoogleAuth() {
+            try {
+                window.location.href = "https://mytok.app/oauth/google?redirect=" + encodeURIComponent(window.location.href);
+            } catch(err) {
+                alert("Erreur connexion Google");
+            }
+        }
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', async () => {
+            await initData();
+            await checkUserSession();
+            const initialRoute = window.location.hash.replace('#', '') || 'home';
+            router(initialRoute);
+        });
+    </script>
 </body>
 </html>
