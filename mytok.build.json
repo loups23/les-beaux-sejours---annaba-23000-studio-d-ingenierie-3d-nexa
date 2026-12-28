@@ -1,0 +1,11 @@
+{
+  "java": 17,
+  "compileSdk": 35,
+  "targetSdk": 35,
+  "minSdk": 24,
+  "plugins": [],
+  "applicationId": "",
+  "versionCode": 1,
+  "versionName": "1.0",
+  "dependencies": []
+}
